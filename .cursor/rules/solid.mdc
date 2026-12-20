@@ -21,9 +21,8 @@ Cinq principes. Pas de faux linter « score SOLID ».
 - **ISP** — ne pas dépendre de ce qu’on n’utilise pas. Interfaces étroites.
 - **DIP** — la politique de haut niveau ne dépend pas des détails volatils. Les détails dépendent des abstractions.
 
-## Revue, pas encore de porte
+## Portes vs revue
 
-Program-Changer n’a **pas encore** de porte pack. Couches (processeur ↛ éditeur, sauf `createEditor`) et taille de fichier (~400 lignes utiles, réglage pack C++) : revue. Ne pas prétendre qu’un linter Core ↛ GUI tourne déjà.
-
+- Portes d’abord : **couches / DIP** (processeur ↛ éditeur, sauf `createEditor`) via `Scripts/quality/check_core_gui_includes.py`, et **taille de fichier** (~400 lignes utiles) via `lint_touched.py`. Porte unique : `bash Scripts/quality/run_quality_gate.sh`.
 - **OCP / LSP / ISP** : surtout en revue, pas en score automatique.
 - SRP (raison de changer / acteur) : revue. Les mots `Manager` / `Processor` / `Super` sont un signal de revue, pas un jeton interdit. Pas de score SOLID.

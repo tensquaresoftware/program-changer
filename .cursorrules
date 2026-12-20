@@ -1,23 +1,38 @@
 # Project AI Assistant Notes
 
-This is a JUCE audio plugin project built with CMake (no Projucer).
+This is a JUCE 8 audio plugin (`juce_add_plugin`), formats AU + VST3 + Standalone.
+It is not a `juce_add_gui_app`.
 
 ## Layout
 
-- `Source/PluginProcessor.{h,cpp}` — the `juce::AudioProcessor` (DSP, state).
+- `Source/PluginProcessor.{h,cpp}` — the `juce::AudioProcessor` (orchestration, MIDI).
 - `Source/PluginEditor.{h,cpp}` — the `juce::AudioProcessorEditor` (GUI).
-- `CMakeLists.txt` — build configuration; edit the **USER OPTIONS** block at the top for copy settings, and add new `.cpp` files to `PLUGIN_SOURCES`.
-- `CMakeUserPresets.json` — per-platform CMake presets.
+- `Source/ProgramNumber.{h,cpp}` — program index 0..127, clamp, increment, decrement.
+- `Tests/TestProgramNumber.cpp` — Core tests, no GUI dependency.
+- `CMakeLists.txt` — build configuration; register new `.cpp` files there.
+- `CMakePresets.json` — public per-platform CMake presets.
+- `CMakeUserPresets.json` — local only, not in Git.
 
 ## Build
 
 JUCE is located via the `JUCE_DIR` environment variable (or a standard install
 path). Configure and build with the preset for your platform, for example
-`cmake --preset default-macos-arm64 && cmake --build --preset default-macos-arm64`.
+`cmake --preset macos-debug-arm64 && cmake --build --preset macos-debug-arm64`.
+Run Core tests with `ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure`.
 See `README.md` for the full per-platform instructions.
+
+Copies to system folders or a central artefacts directory are opt-in and OFF
+by default. Enable them in a local `CMakeUserPresets.json` if needed.
+
+## Quality gate
+
+From the repo root:
+
+`bash Scripts/quality/run_quality_gate.sh`
 
 ## Conventions
 
 - Target the C++ standard set in `CMakeLists.txt` (`CMAKE_CXX_STANDARD`).
 - Keep the plugin classes named `PluginProcessor` / `PluginEditor`.
+- Private members use a trailing `_`.
 - Refer to the JUCE 8 API: https://docs.juce.com

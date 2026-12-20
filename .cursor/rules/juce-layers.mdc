@@ -1,5 +1,5 @@
 ---
-description: Couches JUCE — GUI → processeur ; exception createEditor ; arbre Source actuel
+description: Couches JUCE — GUI → processeur ; exception createEditor ; arbre Source plat
 globs: "**/*.{h,hpp,cpp}"
 alwaysApply: false
 ---
@@ -15,13 +15,14 @@ Ce dépôt est un **plugin JUCE**, pas une app `juce_add_gui_app`. Le Standalone
 | **Plugin JUCE** | `juce_add_plugin` | AU (Apple seulement) + VST3 + Standalone |
 | **App JUCE** | `juce_add_gui_app` | pas d’AU / VST3 |
 
-## Arbre réel (ce lot)
+## Arbre réel
 
 - Processeur : `Source/PluginProcessor.h`, `Source/PluginProcessor.cpp`
+- Logique : `Source/ProgramNumber.h`, `Source/ProgramNumber.cpp`
 - Éditeur : `Source/PluginEditor.h`, `Source/PluginEditor.cpp`
-- Pas de `Source/Core/` ni de `Source/GUI/`. Ne **pas** les inventer ni les créer dans ce lot.
+- Pas de `Source/Core/` ni de `Source/GUI/`. Garder l’arbre plat produit.
 
-`.cursorrules` produit fixe le même arbre plat. Si une cible pack `Source/Core/` / `Source/GUI/` revient plus tard : garder le produit, noter l’écart, ne pas trancher tout seul.
+`.cursorrules` produit fixe le même arbre plat.
 
 ## Sens des dépendances
 
@@ -31,16 +32,18 @@ Ce dépôt est un **plugin JUCE**, pas une app `juce_add_gui_app`. Le Standalone
 
 ## Plugin : exception unique
 
-`PluginProcessor::createEditor()` peut inclure l’éditeur. Dans cet arbre, cet include vit **seulement** dans `Source/PluginProcessor.cpp`. L’exception `createEditor` est déjà vraie.
+`PluginProcessor::createEditor()` peut inclure l’éditeur. Dans cet arbre, cet include vit **seulement** dans `Source/PluginProcessor.cpp`. L’exception `createEditor` reste inchangée.
 
 `Source/PluginProcessor.h` ne connaît pas `PluginEditor`. Les autres TU processeur n’incluent **pas** la GUI.
 
-`PluginProcessor` orchestre DSP / état. `PluginEditor` affiche.
+`PluginProcessor` orchestre et envoie le MIDI. `ProgramNumber` porte l’index 0..127. `PluginEditor` affiche.
 
 ## App JUCE
 
 Hors sujet ici. Ne pas coller un profil `juce_add_gui_app`, `Source/App/`, ni une liste `create_editor_files` vide.
 
-## État réel
+## Porte
 
-Il n’y a **pas encore** de `Scripts/quality/check_core_gui_includes.py`, **pas encore** de `quality-gate.json`. La règle Core ↛ GUI s’applique en revue. Ne pas prétendre qu’une porte d’includes tourne déjà.
+`quality-gate.json` utilise les préfixes réels `startswith` : `Source/PluginProcessor`, `Source/ProgramNumber`. Ne pas mettre `Source/` entier (l’éditeur serait classé Core).
+
+`Scripts/quality/check_core_gui_includes.py` échoue si un fichier Core hors `create_editor_files` inclut `PluginEditor.h`. `--all` couches reste bloquant. Porte unique : `bash Scripts/quality/run_quality_gate.sh`.

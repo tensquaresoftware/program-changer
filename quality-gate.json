@@ -1,0 +1,10 @@
+{
+  "profile": "juce",
+  "scopes": ["Source/", "Tests/"],
+  "gui_markers": ["PluginEditor"],
+  "glue_markers": [],
+  "core_roots": ["Source/PluginProcessor", "Source/ProgramNumber"],
+  "gui_include_needles": ["PluginEditor.h"],
+  "create_editor_files": ["Source/PluginProcessor.cpp"],
+  "realtime_callbacks": ["processBlock"]
+}

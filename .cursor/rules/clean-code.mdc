@@ -1,5 +1,5 @@
 ---
-description: Clean Code C++ — idéal Martin ; plafonds d’atelier en revue ; pas encore de porte diff
+description: Clean Code C++ — idéal Martin ; plafonds d’atelier appliqués par la porte diff
 globs: "**/*.{h,hpp,hh,cpp,cc,cxx}"
 alwaysApply: false
 ---
@@ -10,7 +10,7 @@ Les principes et les idéaux Martin sont dans le socle commun (`clean-code-princ
 
 ## Plafonds d’atelier (réglages projet, pas Martin)
 
-Cibles pack, appliquées en **revue**. Program-Changer n’a **pas encore** `Scripts/quality/lint_touched.py`, **pas encore** de porte diff, **pas encore** de CI.
+Source de vérité : `Scripts/quality/lint_touched.py` sur le **diff**.
 
 | Métrique | Plafond |
 |----------|---------|
@@ -21,7 +21,7 @@ Cibles pack, appliquées en **revue**. Program-Changer n’a **pas encore** `Scr
 | Imbrication | 4 |
 | Fichier `.cpp` / header utile | ~400 lignes |
 
-200 lignes = cible de lecture, pas une porte. Ne pas attribuer 40 / 50 / 10 / 400 à Martin. L’IA n’assouplit pas. Ne pas revenir au régime 15 lignes / complexité < 5.
+200 lignes = cible de lecture, pas la porte. Ne pas attribuer 40 / 50 / 10 / 400 à Martin. L’IA n’assouplit pas. Ne pas revenir au régime 15 lignes / complexité < 5.
 
 JUCE / Win32 : ne pas réécrire les signatures framework pour le plafond de paramètres.
 
@@ -31,10 +31,10 @@ Uniquement la zone du ticket. Un fichier historique trop long, si le diff ne l�
 
 ## Croissance de classe
 
-Un header ou un `.cpp` touché ne doit pas grossir au-delà de ~400 lignes utiles. C’est un proxy de taille, pas un score SOLID. Revue seulement tant qu’il n’y a pas de porte.
+Porte : un header ou un `.cpp` touché ne doit pas grossir au-delà de ~400 lignes utiles. C’est un proxy de taille, pas un score SOLID.
 
 Revue (pas de linter d’acteurs) : si la classe touchée gagne une nouvelle raison de changer, extraire plutôt que gonfler. Juger les responsabilités.
 
 ## Fin de tâche
 
-Compiler le preset local (`AGENTS.md`). Il n’y a **pas** encore de `bash Scripts/quality/run_quality_gate.sh`. Ne pas inventer ce script. Ne pas créer `Scripts/` ni `scripts/quality/` dans ce lot.
+Compiler, tests pertinents, `bash Scripts/quality/run_quality_gate.sh`. Si la porte échoue : corriger le finding, pas un redesign hors ticket.

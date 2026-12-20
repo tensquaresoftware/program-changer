@@ -4,7 +4,7 @@ Réponds à Guillaume en français. Code, identifiants, chemins, commandes : ang
 
 Plugin JUCE 8 (`juce_add_plugin`), formats AU + VST3 + Standalone. Ce n’est pas une app `juce_add_gui_app`.
 
-Arbre source : `Source/PluginProcessor.h`, `Source/PluginProcessor.cpp`, `Source/PluginEditor.h`, `Source/PluginEditor.cpp`. Pas de `Source/Core/` ni de `Source/GUI/` dans l’arbre actuel.
+Arbre source plat : `Source/PluginProcessor.*`, `Source/PluginEditor.*`, `Source/ProgramNumber.*`. Pas de `Source/Core/` ni de `Source/GUI/`.
 
 `.luthier.json` est un sidecar Luthier, pas un overlay BMad. Pas de BMad dans ce dépôt.
 
@@ -36,26 +36,33 @@ Pack C++, `.cursor/rules/` :
 
 Ne pas coller l’overlay BMad. Le métier reste dans le dépôt.
 
-## Fin de tâche de code
+## Portes (fin de tâche de code)
+
+Depuis la racine :
+
+```bash
+bash Scripts/quality/run_quality_gate.sh
+```
+
+Mêmes commandes qu’en CI. Seuils sur le **diff**, pas Boy Scout du fichier entier.
+
+Si une porte échoue : corriger le finding. Ne pas assouplir les plafonds.
 
 Build du preset local. Apple Silicon Debug :
 
 ```bash
 cmake --preset macos-debug-arm64 && cmake --build --preset macos-debug-arm64
+ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
 ```
 
-Autres machines : le preset de la plateforme dans `CMakeUserPresets.json` et `README.md`.
+## Construction
 
-Ce lot règles n’ajoute **pas** de porte. Pas de `Scripts/quality/run_quality_gate.sh`. Pas de CI GitHub. Pas de binaire de tests Core. Ne pas inventer ces fichiers.
-
-## Construction — état réel
-
-- Presets dans `CMakeUserPresets.json` versionné ; pas de `CMakePresets.json` public
-- Chemins machine déjà dans `CMakeLists.txt`, `CMakeUserPresets.json`, `.luthier.json`
-- Copies système / artefacts : ON
-- JUCE 8 via `JUCE_DIR` ou chemins SDK du mainteneur
-
-La cible pack (`cmake-clone.mdc`) n’est **pas** encore l’état du dépôt. Ne pas remodeler CMake, presets, README ni `.luthier.json` dans le lot règles.
+- Presets publics : `CMakePresets.json`
+- `CMakeUserPresets.json` hors Git
+- Copies plugin / artefacts : opt-in, OFF par défaut
+- Pas de chemin machine commité
+- JUCE 8 : `JUCE_DIR` (env ou preset local), pin CI `8.0.14`
+- Tests Core : `Program-ChangerTests` via CTest
 
 ## Git
 

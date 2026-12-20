@@ -1,22 +1,24 @@
 ---
-description: Temps réel — sûreté avant métriques ; denylist processBlock en revue
+description: Temps réel — sûreté avant métriques ; porte denylist sur processBlock
 globs: "**/*.{h,hpp,cpp}"
 alwaysApply: false
 ---
 
 # Temps réel
 
-## Denylist (revue)
+## Porte (diff)
 
-Program-Changer n’a **pas encore** `Scripts/quality/check_realtime.py`, **pas encore** de porte diff, **pas encore** de `quality-gate.json`. Inspecter en revue les fonctions `processBlock` **touchées**. Liste courte, volontairement étroite :
+`Scripts/quality/check_realtime.py` inspecte les fonctions `processBlock` **touchées**. Liste courte, volontairement étroite :
 
 - allocation : `new`, `malloc` / `calloc` / `realloc`, `make_unique` / `make_shared`, `HeapBlock`, `.setSize(`
 - verrou : `std::mutex`, `lock_guard`, `unique_lock`, `CriticalSection`, `ScopedLock`, `.lock(`
 - log : `DBG(`, `Logger::`, `std::cout`, `printf(`
 
-Exception : `NOLINT` **et** une date `YYYY-MM-DD` sur la même ligne, ou une exception datée dans le fichier d’exceptions du projet s’il existe plus tard.
+Exception : `NOLINT` **et** une date `YYYY-MM-DD` sur la même ligne, ou une ligne datée dans `realtime-exceptions.txt`.
 
-`new PluginEditor` dans `createEditor` n’est pas dans `processBlock`.
+`new PluginEditor` dans `createEditor` n’est pas dans `processBlock` : la porte ne le voit pas.
+
+Porte unique : `bash Scripts/quality/run_quality_gate.sh`. `quality-gate.json` liste `processBlock`.
 
 ## Règle (au-delà de la liste)
 
@@ -26,6 +28,6 @@ La **sûreté temps réel** gagne sur KISS, SOLID, et sur un plafond de lignes. 
 
 ## Revue, pas une porte
 
-La preuve lock-free et l’absence de course ne sont pas automatisées. Pas de grep `new` sur tout le fichier. Ne pas prétendre qu’une porte temps réel tourne déjà.
+La preuve lock-free et l’absence de course ne sont pas automatisées. Pas de grep `new` sur tout le fichier.
 
 Hors JUCE : même esprit sur les callbacks de transfert. Ce dépôt est un plugin JUCE ; le callback concerné est `processBlock`.

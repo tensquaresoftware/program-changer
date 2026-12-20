@@ -1,5 +1,5 @@
 ---
-description: Avant de dire qu’une PR est mergeable, fetch, build local, constater l’absence de CI
+description: Avant de dire qu’une PR est mergeable, fetch, porte, build local, ctest, CI ci-success
 alwaysApply: true
 ---
 
@@ -9,11 +9,11 @@ Adapté à Program-Changer. Always-on : le déclencheur est une question, pas un
 
 Quand Guillaume demande si une PR / un merge / une branche est prête pour `main` : ne pas répondre au feeling.
 
-Ce dépôt n’a **pas encore** de porte pack (`Scripts/quality/run_quality_gate.sh` n’existe pas). Il n’a **pas encore** de CI GitHub. Ne pas inventer un check `ci-success`.
-
 1. `git fetch origin main`
-2. Build du preset local (Apple Silicon Debug : `cmake --preset macos-debug-arm64 && cmake --build --preset macos-debug-arm64` ; autres machines : le preset de la plateforme, voir `CMakeUserPresets.json` et `README.md`)
-3. Constater l’absence de CI GitHub (`gh run list`, `gh pr checks` si une PR existe) et le dire
-4. Verdict en français : oui / non / oui sous conditions, avec les preuves (fetch, build local, constat d’absence de CI)
+2. `bash Scripts/quality/run_quality_gate.sh --base origin/main`
+3. Build du preset local (Apple Silicon Debug : `cmake --preset macos-debug-arm64 && cmake --build --preset macos-debug-arm64`)
+4. `ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure`
+5. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). Le check requis est `ci-success`.
+6. Verdict en français : oui / non / oui sous conditions, avec les preuves
 
 Ne pas créer de PR ni pusher sauf demande explicite.

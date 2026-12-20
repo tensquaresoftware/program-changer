@@ -1,5 +1,5 @@
 ---
-description: Tests — logique testée ; GUI surtout manuelle ; pas encore de binaire Core
+description: Tests — logique testée ; GUI surtout manuelle
 globs: "{Source/**,src/**,Tests/**,tests/**}"
 alwaysApply: false
 ---
@@ -20,8 +20,9 @@ F.I.R.S.T. : rapide, indépendant, répétable, auto-validant, écrit avec le co
 
 ## État réel
 
-Program-Changer n’a **pas encore** de binaire de tests Core, **pas encore** de dossier `Tests/`, **pas encore** de cible CTest. Le pack C++ livrerait un binaire de tests Core **sans** dépendance GUI ; ce dépôt ne l’a pas.
+- Logique : `Source/ProgramNumber.*` (0..127, clamp, increment, decrement, drapeau MIDI)
+- Binaire : `Program-ChangerTests` (`Tests/TestProgramNumber.cpp`), sans dépendance GUI
+- CMake : `enable_testing()`, `add_test`, tests ON par défaut
+- Enregistrer tout nouveau fichier de test dans CMake
 
-Ne **pas** créer `Tests/` ni un binaire de tests dans le lot règles. Un ticket tests plus tard : enregistrer tout nouveau fichier de test dans CMake.
-
-Pas de hardware ni de `sleep` dans les unitaires.
+Pas de hardware ni de `sleep` dans les unitaires. Ne pas tester `paint()` ni `processBlock` en unitaire.

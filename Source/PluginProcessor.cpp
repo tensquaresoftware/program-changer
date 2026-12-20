@@ -89,7 +89,7 @@ void PluginProcessor::releaseResources()
 {
 }
 
-void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer, 
+void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
                                      juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
@@ -99,11 +99,11 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear(i, 0, buffer.getNumSamples());
 
-    if (shouldSendProgramChange)
+    if (programNumber_.shouldSendProgramChange())
     {
-        juce::MidiMessage programChangeMessage = juce::MidiMessage::programChange(1, currentProgramNumber);
+        juce::MidiMessage programChangeMessage = juce::MidiMessage::programChange(1, programNumber_.get());
         midiMessages.addEvent(programChangeMessage, 0);
-        shouldSendProgramChange = false;
+        programNumber_.clearSendFlag();
     }
 }
 
@@ -124,29 +124,17 @@ void PluginProcessor::setStateInformation(const void* data, int sizeInBytes)
 
 void PluginProcessor::setCurrentProgramNumber(int programNumber)
 {
-    programNumber = juce::jlimit(kMinProgramNumber, kMaxProgramNumber, programNumber);
-    
-    if (currentProgramNumber != programNumber)
-    {
-        currentProgramNumber = programNumber;
-        shouldSendProgramChange = true;
-    }
+    programNumber_.set(programNumber);
 }
 
 void PluginProcessor::incrementProgram()
 {
-    if (currentProgramNumber < kMaxProgramNumber)
-    {
-        setCurrentProgramNumber(currentProgramNumber + 1);
-    }
+    programNumber_.increment();
 }
 
 void PluginProcessor::decrementProgram()
 {
-    if (currentProgramNumber > kMinProgramNumber)
-    {
-        setCurrentProgramNumber(currentProgramNumber - 1);
-    }
+    programNumber_.decrement();
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

@@ -4,6 +4,29 @@ Version: 1.0.0
 Manufacturer: Ten Square Software  
 Formats: AU VST3 Standalone
 
+## First clone
+
+A stranger should be able to configure this tree without the maintainer disk.
+
+1. Install the prerequisites for your OS (below).
+2. Set `JUCE_DIR` if JUCE 8 is not in a standard location (`/Applications/JUCE`, `C:/Program Files/JUCE`, `/usr/local/JUCE`).
+3. Configure and build with a public preset from `CMakePresets.json`.
+4. Run CTest.
+5. Run the quality gate: `bash Scripts/quality/run_quality_gate.sh`.
+
+`CMakeUserPresets.json` stays local and is not in Git. Copies to system folders or a central artefacts directory are **opt-in and OFF by default**. Enable them only in a local user preset (`USER_COPY_TO_SYSTEM_FOLDERS`, `USER_COPY_TO_ARTEFACTS_DIR`, and `ARTEFACTS_DIR` when artefact copies are ON).
+
+Apple Silicon Debug example:
+
+```bash
+export JUCE_DIR=/path/to/JUCE
+cmake --preset macos-debug-arm64 && cmake --build --preset macos-debug-arm64
+ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
+bash Scripts/quality/run_quality_gate.sh
+```
+
+Install gate dependencies once: `python3 -m pip install -r Scripts/quality/requirements.txt`.
+
 ## Build Instructions
 
 ### Prerequisites
@@ -59,23 +82,22 @@ export JUCE_DIR=/path/to/JUCE
 
 **Important:** Build directories are separated by platform and architecture (`Builds/Windows`, `Builds/macOS/ARM`, `Builds/macOS/Intel`, `Builds/macOS/Intel-Rosetta`, `Builds/macOS/Universal`, `Builds/Linux`) to avoid mixing files when switching between configurations.
 
-After building, plugins are copied according to the **USER OPTIONS** section at the top of `CMakeLists.txt`:
-- **System folders**: for immediate DAW testing
-- **Central artefacts folder**: for centralized organization (if `COPY_TO_ARTEFACTS_DIR` is ON)
+After building, plugins stay in the CMake build tree unless you opt in to copies (see **Build Artefact Copy Configuration**).
 
 #### macOS (Apple Silicon)
 
 ```bash
-# Configure (using Ninja)
-cmake -B Builds/macOS/ARM -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_OSX_ARCHITECTURES=arm64
+cmake --preset macos-debug-arm64
+cmake --build --preset macos-debug-arm64
+ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
+```
 
-# Build all formats
-cmake --build Builds/macOS/ARM --config Debug
+Or build a specific format:
 
-# Or build specific format
-cmake --build Builds/macOS/ARM --target Program-Changer_Standalone --config Debug
-cmake --build Builds/macOS/ARM --target Program-Changer_AU --config Debug
-cmake --build Builds/macOS/ARM --target Program-Changer_VST3 --config Debug
+```bash
+cmake --build Builds/macOS/ARM/Debug --target Program-Changer_Standalone --config Debug
+cmake --build Builds/macOS/ARM/Debug --target Program-Changer_AU --config Debug
+cmake --build Builds/macOS/ARM/Debug --target Program-Changer_VST3 --config Debug
 ```
 
 #### macOS (Intel) — native on Mac Intel
@@ -83,32 +105,17 @@ cmake --build Builds/macOS/ARM --target Program-Changer_VST3 --config Debug
 **Note:** On Apple Silicon, this preset is rejected at configure; use "macOS Intel-Rosetta" instead. On Mac Intel, the Apple Silicon (ARM) preset is rejected at configure—stay on this Intel native flow.
 
 ```bash
-# Configure (using Ninja)
-cmake -B Builds/macOS/Intel -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_OSX_ARCHITECTURES=x86_64
-
-# Build all formats
-cmake --build Builds/macOS/Intel --config Debug
-
-# Or build specific format
-cmake --build Builds/macOS/Intel --target Program-Changer_Standalone --config Debug
-cmake --build Builds/macOS/Intel --target Program-Changer_AU --config Debug
-cmake --build Builds/macOS/Intel --target Program-Changer_VST3 --config Debug
+cmake --preset macos-debug-x86_64
+cmake --build --preset macos-debug-x86_64
 ```
 
 #### macOS (Intel-Rosetta) — x86_64 on Apple Silicon
 
-When building for Intel compatibility on an Apple Silicon Mac, use the Intel-Rosetta preset. Build outputs go to your configured central artefacts folder under `macOS/Intel-Rosetta/` (path set in `CMakeLists.txt` via `ARTEFACTS_DIR_MACOS`). On Mac Intel, this preset is rejected at configure; use "macOS Intel" instead.
+When building for Intel compatibility on an Apple Silicon Mac, use the Intel-Rosetta flow (`macos-debug-x86_64` with outputs under `Builds/macOS/Intel-Rosetta` if you configure that binary dir). On Mac Intel, this flow is rejected at configure; use "macOS Intel" instead.
 
 ```bash
-# Configure (using preset — pick Debug or Release)
 cmake --preset macos-debug-x86_64
-
-# Build all formats
 cmake --build --preset macos-debug-x86_64
-
-# Or manual mode
-cmake -B Builds/macOS/Intel-Rosetta -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_OSX_ARCHITECTURES=x86_64
-cmake --build Builds/macOS/Intel-Rosetta --config Debug
 ```
 
 #### macOS (Universal)
@@ -116,23 +123,11 @@ cmake --build Builds/macOS/Intel-Rosetta --config Debug
 For **distribution**, build a Universal Binary (Apple Silicon + Intel in a single `.vst3` / `.component` / `.app`). One file works on both Apple Silicon and Intel Macs. Note: binaries are ~2× larger and builds take longer than single-architecture builds.
 
 ```bash
-# Configure (using preset)
 cmake --preset macos-debug-universal
-
-# Build all formats
 cmake --build --preset macos-debug-universal
-
-# Or manual mode
-cmake -B Builds/macOS/Universal -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
-cmake --build Builds/macOS/Universal --config Debug
-
-# Or build specific format
-cmake --build Builds/macOS/Universal --target Program-Changer_Standalone --config Debug
-cmake --build Builds/macOS/Universal --target Program-Changer_AU --config Debug
-cmake --build Builds/macOS/Universal --target Program-Changer_VST3 --config Debug
 ```
 
-To verify the binary contains both architectures: `lipo -archs Builds/macOS/Universal/Program-Changer_artefacts/Debug/Program-Changer.vst3/Contents/MacOS/Program-Changer` (should show `arm64 x86_64`).
+To verify the binary contains both architectures: `lipo -archs Builds/macOS/Universal/Debug/Program-Changer_artefacts/Debug/Program-Changer.vst3/Contents/MacOS/Program-Changer` (should show `arm64 x86_64`).
 
 #### Windows
 
@@ -140,20 +135,13 @@ To verify the binary contains both architectures: `lipo -archs Builds/macOS/Univ
 # Configure (default — Visual Studio 2026; requires CMake 4.2+)
 cmake --preset windows-debug
 
-# Or manual configure
-cmake -B Builds/Windows -G "Visual Studio 18 2026" -A x64
-
 # Legacy Visual Studio 2022 only
 cmake --preset windows-debug-vs2022
 ```
 
 ```powershell
-# Build all formats (after configure)
 cmake --build Builds/Windows --config Debug
-
-# Or build specific format
-cmake --build Builds/Windows --target Program-Changer_Standalone --config Debug
-cmake --build Builds/Windows --target Program-Changer_VST3 --config Debug
+ctest --test-dir Builds/Windows --output-on-failure -C Debug
 ```
 
 **Windows path:** Keep the project on an **ASCII-only** path (no accented or special characters in folder names — e.g. avoid `été`, `Téléchargements`). MSVC and JUCE's `.rc` resource step often fail on non-ASCII paths (`MSB8066`, *Unhandled exception* while generating `*_resources.rc`). macOS and Linux are unaffected. If needed, move or clone the project to e.g. `C:\Dev\Program-Changer` before building.
@@ -189,40 +177,59 @@ The project uses **CMake Presets** for flexible configuration. Simply:
 3. This template uses **CMake Tools** plus **Microsoft C/C++** with CMake as the configuration provider. **clangd** is disabled in `.vscode/settings.json` and listed under **unwantedRecommendations** in `.vscode/extensions.json` so you do not get duplicate or conflicting diagnostics from two language servers.
 4. **Windows** with the **Visual Studio** generator may not emit `compile_commands.json`; C/C++ IntelliSense still follows CMake Tools once configuration succeeds.
 
-If the **CMake** status bar or a **terminal task** still shows **“Task has errors”** after a build that actually finished successfully, it is often a **false positive** from CMake Tools **output parsers** matching harmless lines (for example `cmake -E echo` from post-build copy steps). The generated `.vscode/settings.json` disables the generic **`cmake`** parser and keeps **compiler** parsers (`gcc`, `gnuld`, `msvc`, …). **Build** tasks in `tasks.json` use **no** `problemMatcher` so the shell task does not re-flag the same output—use the **Problems** panel for real compiler diagnostics.
+If the **CMake** status bar or a **terminal task** still shows **"Task has errors"** after a build that actually finished successfully, it is often a **false positive** from CMake Tools **output parsers** matching harmless lines (for example `cmake -E echo` from post-build copy steps). The generated `.vscode/settings.json` disables the generic **`cmake`** parser and keeps **compiler** parsers (`gcc`, `gnuld`, `msvc`, …). **Build** tasks in `tasks.json` use **no** `problemMatcher` so the shell task does not re-flag the same output—use the **Problems** panel for real compiler diagnostics.
 
 ### Build Artefacts
 
-After building, plugins are automatically copied according to the **USER OPTIONS** section at the top of `CMakeLists.txt`:
+Build outputs live under `Program-Changer_artefacts/<CONFIG>/` in the preset build directory, for example `Builds/macOS/ARM/Debug/Program-Changer_artefacts/Debug/{AU,VST3,Standalone}` on Apple Silicon Debug.
 
-1. **System folders** (`COPY_TO_SYSTEM_FOLDERS`): Copies to standard locations where DAWs scan
+Copies after each build are **OFF** unless you opt in locally:
+
+1. **System folders** (`USER_COPY_TO_SYSTEM_FOLDERS`): Copies to standard locations where DAWs scan
    - **Windows**: VST3 → `C:\Program Files\Common Files\VST3\`. At each build, a **UAC prompt** appears—click **Yes** to copy. If you click No, the build still succeeds but the plugin is not copied.
    - **macOS**: `~/Library/Audio/Plug-Ins/Components/` (AU), `~/Library/Audio/Plug-Ins/VST3/` (VST3)
    - **Linux**: `~/.vst3/`
 
-2. **Central custom folder** (`COPY_TO_ARTEFACTS_DIR`): Organized location for all projects
-   - Paths injected at generation (`ARTEFACTS_DIR_*`)
+2. **Central custom folder** (`USER_COPY_TO_ARTEFACTS_DIR`): Organized location for all projects
+   - Set `ARTEFACTS_DIR` in a local `CMakeUserPresets.json` (not in Git). Empty path with copies ON fails configure.
    - **Structure**: `{ARTEFACTS_DIR}/{OS}/{arch}/{format}/`
    - **Windows**: `Windows/VST3/`, `Windows/Standalone/`
    - **macOS**: `macOS/ARM/`, `Intel/`, `Intel-Rosetta/`, or `Universal/` (each contains `AU/`, `VST3/`, `Standalone/`)
    - **Linux**: `Linux/VST3/`, `Linux/Standalone/`
 
-The destination **automatically matches your selected preset**. No manual configuration needed.
-
 ### Build Artefact Copy Configuration
 
-Control where plugins are copied after each build by editing the **USER OPTIONS** section at the top of `CMakeLists.txt`:
+Control copies with CMake options (defaults OFF). Override them in a local `CMakeUserPresets.json`, not in the public presets:
 
 - **`USER_COPY_TO_SYSTEM_FOLDERS`**: `ON`/`OFF`
   - Copies to standard locations where DAWs scan: **macOS/Linux** use JUCE’s built-in copy to user plugin folders; **Windows VST3** uses an elevated copy to `C:\Program Files\Common Files\VST3\` (UAC prompt when enabled)
   - **Use case**: Instant testing in your DAW
-  
+
 - **`USER_COPY_TO_ARTEFACTS_DIR`**: `ON`/`OFF`
-  - Copies to central custom folder (paths `ARTEFACTS_DIR_*`)
+  - Copies to `ARTEFACTS_DIR`
   - Organized by platform and architecture
   - **Use case**: Centralized management, backup, distribution prep
 
-Both can be enabled simultaneously for maximum convenience.
+Both can be enabled simultaneously. CI forces both OFF.
+
+### Tests
+
+Core logic (`ProgramNumber`) is covered by `Program-ChangerTests`. GUI (`paint()`, editor widgets) stays manual.
+
+```bash
+ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
+```
+
+On Windows multi-config trees, add `-C Debug`.
+
+### Quality gate
+
+From the repository root, same commands as CI:
+
+```bash
+python3 -m pip install -r Scripts/quality/requirements.txt
+bash Scripts/quality/run_quality_gate.sh --base origin/main
+```
 
 ### Debugging
 
@@ -239,17 +246,9 @@ Debug configurations use the active CMake preset’s build directory (`cmake.bui
 For advanced users or CI/CD:
 
 ```bash
-# List available presets
 cmake --list-presets
-
-# Configure with a specific preset
 cmake --preset macos-release-universal
-
-# Build with the preset
 cmake --build --preset macos-release-universal
-
-# Or chain them
-cmake --preset macos-release-universal && cmake --build --preset macos-release-universal
 ```
 
 ## After generation
@@ -259,4 +258,4 @@ Luthier generates the **initial starter project only**. Continue development in 
 1. Edit `Source/`, `CMakeLists.txt`, and other files as your plugin evolves.
 2. Reconfigure and build with CMake when you change build settings (see sections above).
 3. **Do not** re-run Luthier **Generate Project** over an evolved project folder unless you intend a full starter project replace — and only in the **same Luthier session** with the destructive confirm (data loss otherwise).
-4. The `.luthier.json` sidecar is **metadata written at generate** — optional reference for you or AI tools. Luthier does **not** read it back into the form.
+4. The `.luthier.json` sidecar is **metadata written at generate** — optional reference for you or AI tools. Luthier does **not** read it back into the form. Machine paths in that sidecar are empty in Git.

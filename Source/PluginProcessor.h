@@ -2,6 +2,8 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "ProgramNumber.h"
+
 class PluginProcessor : public juce::AudioProcessor
 {
 public:
@@ -16,32 +18,28 @@ public:
     bool hasEditor() const override { return true; }
 
     const juce::String getName() const override;
-    
+
     bool acceptsMidi() const override;
     bool producesMidi() const override;
     bool isMidiEffect() const override;
     double getTailLengthSeconds() const override;
-    
+
     int getNumPrograms() override;
     int getCurrentProgram() override;
     void setCurrentProgram(int index) override;
     const juce::String getProgramName(int index) override;
     void changeProgramName(int index, const juce::String& newName) override;
-    
+
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
-    int getCurrentProgramNumber() const { return currentProgramNumber; }
+    int getCurrentProgramNumber() const { return programNumber_.get(); }
     void setCurrentProgramNumber(int programNumber);
     void incrementProgram();
     void decrementProgram();
 
 private:
-    static constexpr int kMinProgramNumber = 0;
-    static constexpr int kMaxProgramNumber = 127;
-    
-    int currentProgramNumber = 0;
-    bool shouldSendProgramChange = false;
+    ProgramNumber programNumber_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };
