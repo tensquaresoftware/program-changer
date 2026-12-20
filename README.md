@@ -80,7 +80,7 @@ export JUCE_DIR=/path/to/JUCE
 
 ### Build
 
-**Important:** Build directories are separated by platform and architecture (`Builds/Windows`, `Builds/macOS/ARM`, `Builds/macOS/Intel`, `Builds/macOS/Intel-Rosetta`, `Builds/macOS/Universal`, `Builds/Linux`) to avoid mixing files when switching between configurations.
+**Important:** Build directories are separated by platform and architecture (`Builds/Windows`, `Builds/macOS/ARM`, `Builds/macOS/Intel`, `Builds/macOS/Universal`, `Builds/Linux`) to avoid mixing files when switching between configurations.
 
 After building, plugins stay in the CMake build tree unless you opt in to copies (see **Build Artefact Copy Configuration**).
 
@@ -102,16 +102,7 @@ cmake --build Builds/macOS/ARM/Debug --target Program-Changer_VST3 --config Debu
 
 #### macOS (Intel) — native on Mac Intel
 
-**Note:** On Apple Silicon, this preset is rejected at configure; use "macOS Intel-Rosetta" instead. On Mac Intel, the Apple Silicon (ARM) preset is rejected at configure—stay on this Intel native flow.
-
-```bash
-cmake --preset macos-debug-x86_64
-cmake --build --preset macos-debug-x86_64
-```
-
-#### macOS (Intel-Rosetta) — x86_64 on Apple Silicon
-
-When building for Intel compatibility on an Apple Silicon Mac, use the Intel-Rosetta flow (`macos-debug-x86_64` with outputs under `Builds/macOS/Intel-Rosetta` if you configure that binary dir). On Mac Intel, this flow is rejected at configure; use "macOS Intel" instead.
+**Note:** These presets are native on Mac Intel. On Apple Silicon, configure is rejected; use an ARM preset (`macos-debug-arm64` / `macos-release-arm64`) or Universal. On Mac Intel, the Apple Silicon (ARM) presets are rejected at configure—stay on this Intel native flow.
 
 ```bash
 cmake --preset macos-debug-x86_64
@@ -194,7 +185,7 @@ Copies after each build are **OFF** unless you opt in locally:
    - Set `ARTEFACTS_DIR` in a local `CMakeUserPresets.json` (not in Git). Empty path with copies ON fails configure.
    - **Structure**: `{ARTEFACTS_DIR}/{OS}/{arch}/{format}/`
    - **Windows**: `Windows/VST3/`, `Windows/Standalone/`
-   - **macOS**: `macOS/ARM/`, `Intel/`, `Intel-Rosetta/`, or `Universal/` (each contains `AU/`, `VST3/`, `Standalone/`)
+   - **macOS**: `macOS/ARM/`, `Intel/`, or `Universal/` (each contains `AU/`, `VST3/`, `Standalone/`)
    - **Linux**: `Linux/VST3/`, `Linux/Standalone/`
 
 ### Build Artefact Copy Configuration
