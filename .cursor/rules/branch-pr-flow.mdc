@@ -1,0 +1,17 @@
+---
+description: Flux branche → une PR Ready en fin de chantier
+alwaysApply: true
+---
+
+# Flux branche → PR
+
+Adapté à Program-Changer. Always-on. Sans BMad.
+
+Quand Guillaume demande une branche ou une feature hors `main` :
+
+1. Proposer un nom ; créer la branche seulement s’il confirme ou l’a déjà demandé
+2. Rappeler en une phrase : travail local → **une** PR Ready en fin → revue. Program-Changer n’a **pas encore** de CI GitHub ; ne pas inventer un check `ci-success`
+3. Pas de draft PR « pour lancer la CI tôt », sauf demande explicite
+4. Pas de push / PR / merge sans demande
+
+Avant merge : suivre `merge-ready.mdc` (`git fetch`, build local du preset, constat d’absence de CI GitHub). Il n’y a **pas encore** de porte pack.

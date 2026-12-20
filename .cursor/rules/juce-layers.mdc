@@ -1,0 +1,46 @@
+---
+description: Couches JUCE — GUI → processeur ; exception createEditor ; arbre Source actuel
+globs: "**/*.{h,hpp,cpp}"
+alwaysApply: false
+---
+
+# Couches JUCE
+
+Profil JUCE seulement. CMake natif : ignorer.
+
+Ce dépôt est un **plugin JUCE**, pas une app `juce_add_gui_app`. Le Standalone d’un plugin n’est **pas** une app JUCE.
+
+| Cible | CMake | Formats |
+|-------|--------|---------|
+| **Plugin JUCE** | `juce_add_plugin` | AU (Apple seulement) + VST3 + Standalone |
+| **App JUCE** | `juce_add_gui_app` | pas d’AU / VST3 |
+
+## Arbre réel (ce lot)
+
+- Processeur : `Source/PluginProcessor.h`, `Source/PluginProcessor.cpp`
+- Éditeur : `Source/PluginEditor.h`, `Source/PluginEditor.cpp`
+- Pas de `Source/Core/` ni de `Source/GUI/`. Ne **pas** les inventer ni les créer dans ce lot.
+
+`.cursorrules` produit fixe le même arbre plat. Si une cible pack `Source/Core/` / `Source/GUI/` revient plus tard : garder le produit, noter l’écart, ne pas trancher tout seul.
+
+## Sens des dépendances
+
+- GUI → processeur : autorisé (`PluginEditor` inclut `PluginProcessor.h`)
+- Processeur → GUI : **interdit**, sauf l’exception `createEditor`
+- Pas de dépendance circulaire
+
+## Plugin : exception unique
+
+`PluginProcessor::createEditor()` peut inclure l’éditeur. Dans cet arbre, cet include vit **seulement** dans `Source/PluginProcessor.cpp`. L’exception `createEditor` est déjà vraie.
+
+`Source/PluginProcessor.h` ne connaît pas `PluginEditor`. Les autres TU processeur n’incluent **pas** la GUI.
+
+`PluginProcessor` orchestre DSP / état. `PluginEditor` affiche.
+
+## App JUCE
+
+Hors sujet ici. Ne pas coller un profil `juce_add_gui_app`, `Source/App/`, ni une liste `create_editor_files` vide.
+
+## État réel
+
+Il n’y a **pas encore** de `Scripts/quality/check_core_gui_includes.py`, **pas encore** de `quality-gate.json`. La règle Core ↛ GUI s’applique en revue. Ne pas prétendre qu’une porte d’includes tourne déjà.

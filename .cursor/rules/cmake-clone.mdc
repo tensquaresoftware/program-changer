@@ -1,0 +1,41 @@
+---
+description: CMake clonable — cible pack ; état réel Program-Changer encore non portable
+globs: "{CMakeLists.txt,**/CMakeLists.txt,CMakePresets.json,CMakeUserPresets.json,*.cmake,cmake/**}"
+alwaysApply: false
+---
+
+# CMake clone
+
+## Cible pack
+
+### Racine lisible
+
+`CMakeLists.txt` court. Découper avant qu’il ne devienne un roman. Matrix-Control ~1651 lignes = anti-exemple. Templates Luthier = anti-exemple. Unitor ~200 lignes = ordre de grandeur acceptable pour un produit, pas un plafond magique.
+
+### Presets
+
+- `CMakePresets.json` **public**, versionné
+- `CMakeUserPresets.json` **hors Git** (`.gitignore`)
+- Pas de chemin machine dans un fichier versionné
+- JUCE : `JUCE_DIR` via environnement ou preset local
+
+### Copies
+
+Copies vers dossiers système ou artefacts : **opt-in**, **OFF** par défaut. Une CI future forcerait OFF.
+
+### Premier clone
+
+Le README dit : prérequis, `JUCE_DIR` si JUCE, `cmake --preset …`, build, tests. Un inconnu doit pouvoir configurer sans le disque du mainteneur.
+
+Profil JUCE : arbres sous `Builds/`. Profil natif : arbres sous `builds/` (esprit Unitor). Ne pas configurer dans `build/` à la racine si le projet le refuse.
+
+## État réel Program-Changer (ne pas remodeler dans ce lot)
+
+L’arbre actuel **ne suit pas encore** la cible pack :
+
+- pas de `CMakePresets.json` public ; les presets vivent dans `CMakeUserPresets.json` **versionné**
+- chemins machine déjà dans `CMakeLists.txt` (`JUCE_DIR_*`, `ARTEFACTS_DIR_*`), `CMakeUserPresets.json` (`ARTEFACTS_DIR_*`) et `.luthier.json`
+- copies système / artefacts **ON** (`USER_COPY_TO_SYSTEM_FOLDERS`, `USER_COPY_TO_ARTEFACTS_DIR`)
+- plugin JUCE 8 : `juce_add_plugin`, formats AU + VST3 + Standalone
+
+Ce lot **n’écrit pas** la cible dans CMake, presets, README, `.gitignore` ni `.luthier.json`. Dire l’état réel. Ne pas prétendre que le clone est déjà portable.

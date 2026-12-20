@@ -1,0 +1,14 @@
+---
+description: Code, identifiants et commentaires source en anglais
+alwaysApply: true
+---
+
+# Langue du dépôt
+
+- **Code, identifiants, commentaires source, messages de commit, titres d’issues** : anglais.
+- **README produit** : anglais.
+- **Chat avec Guillaume** : français (`communication-fr.mdc`).
+- **Règles agent pack** (`.cursor/rules/`, `AGENTS.md`) : français.
+- **`.cursorrules` produit** : reste en anglais. Ne pas le traduire.
+
+Pas de français dans les sources. Pas de traduction forcée des noms d’API, de classes, ou de produits.

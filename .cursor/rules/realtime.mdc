@@ -1,0 +1,31 @@
+---
+description: Temps réel — sûreté avant métriques ; denylist processBlock en revue
+globs: "**/*.{h,hpp,cpp}"
+alwaysApply: false
+---
+
+# Temps réel
+
+## Denylist (revue)
+
+Program-Changer n’a **pas encore** `Scripts/quality/check_realtime.py`, **pas encore** de porte diff, **pas encore** de `quality-gate.json`. Inspecter en revue les fonctions `processBlock` **touchées**. Liste courte, volontairement étroite :
+
+- allocation : `new`, `malloc` / `calloc` / `realloc`, `make_unique` / `make_shared`, `HeapBlock`, `.setSize(`
+- verrou : `std::mutex`, `lock_guard`, `unique_lock`, `CriticalSection`, `ScopedLock`, `.lock(`
+- log : `DBG(`, `Logger::`, `std::cout`, `printf(`
+
+Exception : `NOLINT` **et** une date `YYYY-MM-DD` sur la même ligne, ou une exception datée dans le fichier d’exceptions du projet s’il existe plus tard.
+
+`new PluginEditor` dans `createEditor` n’est pas dans `processBlock`.
+
+## Règle (au-delà de la liste)
+
+Dans `processBlock` et équivalents : pas d’appel GUI ; autre thread → `MessageManager::callAsync` (JUCE). FIFO lock-free si c’est le contrat du projet.
+
+La **sûreté temps réel** gagne sur KISS, SOLID, et sur un plafond de lignes. Si une métrique force à obscurcir le chemin critique : garder le chemin clair, documenter l’exception datée.
+
+## Revue, pas une porte
+
+La preuve lock-free et l’absence de course ne sont pas automatisées. Pas de grep `new` sur tout le fichier. Ne pas prétendre qu’une porte temps réel tourne déjà.
+
+Hors JUCE : même esprit sur les callbacks de transfert. Ce dépôt est un plugin JUCE ; le callback concerné est `processBlock`.

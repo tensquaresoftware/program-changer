@@ -1,0 +1,44 @@
+---
+description: Standards C++ — nommage, includes, anglais dans le code
+globs: "**/*.{h,hpp,hh,cpp,cc,cxx}"
+alwaysApply: false
+---
+
+# Standards C++
+
+## Langue
+
+Anglais uniquement dans les sources : noms et commentaires.
+
+## Nommage
+
+- Variables / méthodes : `lowerCamelCase`
+- Types / namespaces : `PascalCase`
+- `enum class`, valeurs `k` (`DeviceModel::kMt4`)
+- Constantes : `kMaxBufferSize`
+- Membres privés : suffixe `_` (`gain_`)
+- Pas de magie numérique : constante nommée
+
+L’arbre actuel (`currentProgramNumber`, `shouldSendProgramChange`) n’utilise **pas** encore le suffixe `_`. Ne pas renommer le code existant hors ticket. Écart noté pour la revue Guillaume ; ne pas trancher tout seul.
+
+## Fichiers
+
+- Headers / sources : `PascalCase` aligné sur le type principal, sauf convention déjà établie du dépôt (`PluginProcessor`, `PluginEditor`)
+- Nouveaux dossiers : `kebab-case` seulement pour un **nouveau** dépôt ; ne pas renommer un arbre produit existant dans un ticket
+- Garder `Source/PluginProcessor.*` et `Source/PluginEditor.*`. Ne pas créer `Source/Core/` ni `Source/GUI/` dans ce lot
+
+## Includes
+
+1. Headers système C++
+2. JUCE ou OS / third-party
+3. Headers projet (depuis la racine d’include CMake, jamais `../../../`)
+
+Ligne vide entre groupes. Forward declarations dans le `.h` ; includes complets dans le `.cpp`. `#pragma once`.
+
+## Format (si le dépôt n’a pas déjà un style)
+
+- 4 espaces, Allman, `nullptr`, `const` avant le type
+
+## Profil JUCE
+
+Voir `juce-layers.mdc` et `realtime.mdc`. Ne pas réécrire une signature JUCE pour le plafond de paramètres. Il n’y a **pas** encore de `quality-gate.json` ni de `param_allowlist` dans ce dépôt.
