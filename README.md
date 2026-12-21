@@ -2,7 +2,8 @@
 
 Version: 1.0.0  
 Manufacturer: Ten Square Software  
-Formats: AU VST3 Standalone
+Formats: AU VST3 Standalone  
+Changelog: [CHANGELOG.md](CHANGELOG.md)
 
 ## First clone
 

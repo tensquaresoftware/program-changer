@@ -12,6 +12,7 @@ It is not a `juce_add_gui_app`.
 - `CMakeLists.txt` — build configuration; register new `.cpp` files there.
 - `CMakePresets.json` — public per-platform CMake presets.
 - `CMakeUserPresets.json` — local only, not in Git.
+- `CHANGELOG.md` — living record of visible product changes under Unreleased.
 
 ## Build
 

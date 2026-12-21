@@ -64,6 +64,10 @@ ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
 - JUCE 8 : `JUCE_DIR` (env ou preset local), pin CI `8.0.14`
 - Tests Core : `Program-ChangerTests` via CTest
 
+## Changelog
+
+Un changement produit visible se date dans CHANGELOG.md sous Unreleased.
+
 ## Git
 
 Commit, push, PR, merge : seulement sur demande explicite.
