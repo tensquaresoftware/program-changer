@@ -68,6 +68,10 @@ ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
 
 Un changement produit visible se date dans CHANGELOG.md sous Unreleased.
 
+## Licence
+
+La licence du dépôt est MIT. Le fichier est `LICENSE`.
+
 ## Git
 
 Commit, push, PR, merge : seulement sur demande explicite.
