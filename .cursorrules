@@ -1,6 +1,6 @@
 # Project AI Assistant Notes
 
-This is a JUCE 8 audio plugin (`juce_add_plugin`), formats AU + VST3 + Standalone.
+This is a JUCE 9.0.7 audio plugin (`juce_add_plugin`), formats AU + VST3 + Standalone.
 It is not a `juce_add_gui_app`.
 
 ## Layout
@@ -36,4 +36,4 @@ From the repo root:
 - Target the C++ standard set in `CMakeLists.txt` (`CMAKE_CXX_STANDARD`).
 - Keep the plugin classes named `PluginProcessor` / `PluginEditor`.
 - Private members use a trailing `_`.
-- Refer to the JUCE 8 API: https://docs.juce.com
+- Refer to the JUCE 9 API: https://docs.juce.com

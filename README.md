@@ -11,7 +11,7 @@ License: [MIT](LICENSE)
 A stranger should be able to configure this tree without the maintainer disk.
 
 1. Install the prerequisites for your OS (below).
-2. Set `JUCE_DIR` if JUCE 8 is not in a standard location (`/Applications/JUCE`, `C:/Program Files/JUCE`, `/usr/local/JUCE`).
+2. Install JUCE 9.0.7. Set `JUCE_DIR` if that SDK is not in a standard location (`/Applications/JUCE`, `C:/Program Files/JUCE`, `/usr/local/JUCE`).
 3. Configure and build with a public preset from `CMakePresets.json`.
 4. Run CTest.
 5. Run the quality gate: `bash Scripts/quality/run_quality_gate.sh`.
@@ -40,7 +40,7 @@ Install gate dependencies once: `python3 -m pip install -r Scripts/quality/requi
 - **CMake 4.2+** (required for the default `windows-debug` / `windows-release` presets targeting **Visual Studio 2026**)
 - **Visual Studio 2026** with **Desktop development with C++** workload (default presets)
 - **Legacy:** if you only have **Visual Studio 2022**, use CMake 3.22+ and select `windows-debug-vs2022` / `windows-release-vs2022` in CMake Tools
-- JUCE 8 installed at `C:\Program Files\JUCE` (or set `JUCE_DIR` if elsewhere)
+- JUCE 9.0.7 installed at `C:\Program Files\JUCE` (or set `JUCE_DIR` if elsewhere)
 
 #### macOS
 
@@ -48,7 +48,7 @@ Install gate dependencies once: `python3 -m pip install -r Scripts/quality/requi
 - **Cursor** or **VS Code** with **CMake Tools** (and C/C++ debugging if you use **F5**)
 - CMake 3.22+
 - Ninja build system
-- JUCE 8 installed at `/Applications/JUCE` (or set `JUCE_DIR` if elsewhere)
+- JUCE 9.0.7 installed at `/Applications/JUCE` (or set `JUCE_DIR` if elsewhere)
 
 #### Linux
 
@@ -56,7 +56,7 @@ Install gate dependencies once: `python3 -m pip install -r Scripts/quality/requi
 - **Cursor** or **VS Code** with **CMake Tools** (and C/C++ debugging if you use **F5**)
 - CMake 3.22+
 - Ninja and a GDB-capable toolchain (example: `sudo apt install ninja-build build-essential gdb`)
-- JUCE 8 installed at `/usr/local/JUCE` (or set `JUCE_DIR` if elsewhere)
+- JUCE 9.0.7 installed at `/usr/local/JUCE` (or set `JUCE_DIR` if elsewhere)
 
 ### Environment Setup
 

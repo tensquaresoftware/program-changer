@@ -17,7 +17,7 @@ La cible pack est maintenant l’état du dépôt.
 - `CMakePresets.json` **public**, versionné
 - `CMakeUserPresets.json` **hors Git** (`.gitignore`)
 - Pas de chemin machine dans un fichier versionné
-- JUCE 8 : `JUCE_DIR` via environnement ou preset local ; pin CI `8.0.14`
+- JUCE 9.0.7 : `JUCE_DIR` via environnement ou preset local ; pin CI `9.0.7`
 
 ## Copies
 

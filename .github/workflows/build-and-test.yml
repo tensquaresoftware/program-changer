@@ -1,7 +1,7 @@
 # Program-Changer CI — JUCE plugin (juce_add_plugin).
 # quality-gate runs Scripts/quality/run_quality_gate.sh (same as local).
 # ci-success: Matrix-Control pattern (always() + explicit failure).
-# JUCE pin: 8.0.14. Copies stay OFF. JUCE_DIR is the CI checkout.
+# JUCE pin: 9.0.7. Copies stay OFF. JUCE_DIR is the CI checkout.
 
 name: Build and Test
 
@@ -12,7 +12,7 @@ on:
     branches: [main]
 
 env:
-  JUCE_VERSION: "8.0.14"
+  JUCE_VERSION: "9.0.7"
 
 jobs:
   quality-gate:

@@ -2,7 +2,7 @@
 
 Réponds à Guillaume en français. Code, identifiants, chemins, commandes : anglais tels quels.
 
-Plugin JUCE 8 (`juce_add_plugin`), formats AU + VST3 + Standalone. Ce n’est pas une app `juce_add_gui_app`.
+Plugin JUCE 9.0.7 (`juce_add_plugin`), formats AU + VST3 + Standalone. Ce n’est pas une app `juce_add_gui_app`.
 
 Arbre source plat : `Source/PluginProcessor.*`, `Source/PluginEditor.*`, `Source/ProgramNumber.*`. Pas de `Source/Core/` ni de `Source/GUI/`.
 
@@ -61,7 +61,7 @@ ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
 - `CMakeUserPresets.json` hors Git
 - Copies plugin / artefacts : opt-in, OFF par défaut
 - Pas de chemin machine commité
-- JUCE 8 : `JUCE_DIR` (env ou preset local), pin CI `8.0.14`
+- JUCE 9.0.7 : `JUCE_DIR` (env ou preset local), pin CI `9.0.7`
 - Tests Core : `Program-ChangerTests` via CTest
 
 ## Changelog
