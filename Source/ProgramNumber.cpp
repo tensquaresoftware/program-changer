@@ -7,25 +7,29 @@ int ProgramNumber::clamp(int programNumber) noexcept
     return std::clamp(programNumber, kMin, kMax);
 }
 
-void ProgramNumber::set(int programNumber)
+bool ProgramNumber::set(int programNumber)
 {
     const int clamped = clamp(programNumber);
 
     if (currentProgramNumber_ == clamped)
-        return;
+        return false;
 
     currentProgramNumber_ = clamped;
-    shouldSendProgramChange_ = true;
+    return true;
 }
 
-void ProgramNumber::increment()
+bool ProgramNumber::increment()
 {
-    if (currentProgramNumber_ < kMax)
-        set(currentProgramNumber_ + 1);
+    if (currentProgramNumber_ >= kMax)
+        return false;
+
+    return set(currentProgramNumber_ + 1);
 }
 
-void ProgramNumber::decrement()
+bool ProgramNumber::decrement()
 {
-    if (currentProgramNumber_ > kMin)
-        set(currentProgramNumber_ - 1);
+    if (currentProgramNumber_ <= kMin)
+        return false;
+
+    return set(currentProgramNumber_ - 1);
 }

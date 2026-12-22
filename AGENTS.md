@@ -4,7 +4,7 @@ Réponds à Guillaume en français. Code, identifiants, chemins, commandes : ang
 
 Plugin JUCE 9.0.7 (`juce_add_plugin`), formats AU + VST3 + Standalone. Ce n’est pas une app `juce_add_gui_app`.
 
-Arbre source plat : `Source/PluginProcessor.*`, `Source/PluginEditor.*`, `Source/ProgramNumber.*`. Pas de `Source/Core/` ni de `Source/GUI/`.
+Arbre source plat : `Source/PluginProcessor.*`, `Source/PluginEditor.*`, `Source/ProgramNumber.*`, `Source/ProgramChangeRequest.h`, `Source/ProgramControl.h`, `Source/HostPrograms.*`. Pas de `Source/Core/` ni de `Source/GUI/`.
 
 `.luthier.json` est un sidecar Luthier, pas un overlay BMad. Pas de BMad dans ce dépôt.
 
@@ -50,7 +50,7 @@ Mêmes commandes qu’en CI. Seuils sur le **diff**, pas Boy Scout du fichier en
 
 Portes actuelles, bloquantes : chemins machine, commentaires, plafonds, couches, temps réel.
 
-Portes d’essai, tout l’arbre `Source/` et `Tests/` : nommage, magie numérique, format, anglais, contrats testables. Auto-test : `Scripts/quality/test_trial_gates.py`. Mode : `quality-gate.json` → `trial_gates_mode` (`report` en phase 2, `block` en fin de phase 3). En `report`, elles affichent, elles ne font pas échouer la commande.
+Portes d’essai, tout l’arbre `Source/` et `Tests/` : nommage, magie numérique, format, anglais, contrats testables. Auto-test : `Scripts/quality/test_trial_gates.py`. Mode : `quality-gate.json` → `trial_gates_mode` (`block`). Elles font échouer la commande.
 
 `clang-format` : `.clang-format` d’essai. S’il est absent du `PATH`, la porte format garde les contrôles texte (tabulations, espaces de fin, `NULL`) et cherche aussi `xcrun`. Dette datée seulement si aucun `clang-format` n’est trouvable.
 

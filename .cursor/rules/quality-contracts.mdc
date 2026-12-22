@@ -1,11 +1,11 @@
 ---
-description: Contrats cibles Program-Changer — essai qualité, réalisation en phase 3
+description: Contrats cibles Program-Changer — essai qualité
 alwaysApply: true
 ---
 
 # Contrats cibles
 
-Cible écrite de l’essai. Le code actuel peut encore s’en écarter jusqu’à la phase 3.
+Cible écrite de l’essai. Tenue dans le code depuis la phase 3.
 
 ## ProgramNumber
 

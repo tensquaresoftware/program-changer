@@ -2,11 +2,13 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "ProgramChangeRequest.h"
+#include "ProgramControl.h"
 #include "ProgramNumber.h"
 
-class PluginProcessor : public juce::AudioProcessor
+class PluginProcessor : public juce::AudioProcessor, public ProgramControl
 {
-public:
+  public:
     PluginProcessor();
     ~PluginProcessor() override;
 
@@ -33,13 +35,18 @@ public:
     void getStateInformation(juce::MemoryBlock& destData) override;
     void setStateInformation(const void* data, int sizeInBytes) override;
 
-    int getCurrentProgramNumber() const { return programNumber_.get(); }
-    void setCurrentProgramNumber(int programNumber);
-    void incrementProgram();
-    void decrementProgram();
+    int getCurrentProgramNumber() const override { return programNumber_.get(); }
+    void setCurrentProgramNumber(int programNumber) override;
+    void incrementProgram() override;
+    void decrementProgram() override;
 
-private:
+  private:
+    static constexpr int kMidiChannel = 1;
+
+    void applyProgramNumber(int programNumber);
+
     ProgramNumber programNumber_;
+    ProgramChangeRequest programChangeRequest_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };

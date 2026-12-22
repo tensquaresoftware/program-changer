@@ -46,4 +46,4 @@ Refus si l’un de ces points est vrai sur le code touché, ou sur tout l’arbr
 - une duplication confirmée reste en place sans raison
 - le dessin est plus compliqué que le besoin
 
-Les portes actuelles restent bloquantes. Les nouvelles portes d’essai sont en constat jusqu’à la fin de la phase 3 (`quality-gate.json` → `trial_gates_mode`).
+Les portes actuelles restent bloquantes. Les portes d’essai bloquent tout l’arbre (`quality-gate.json` → `trial_gates_mode: block`).

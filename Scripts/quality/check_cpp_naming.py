@@ -19,8 +19,8 @@ from pathlib import Path
 from gate_support import collect_scope_files, report_findings, strip_comments_and_strings, trial_mode
 
 MEMBER_RE = re.compile(
-    r"^\s*(?!static\b)(?!using\b)(?!typedef\b)(?!return\b)"
-    r".+?\b([A-Za-z_]\w*)\s*(?:=[^;]*)?;\s*$"
+    r"^(?!\s*(?:static|using|typedef|return)\b)"
+    r"\s*.+?\b([A-Za-z_]\w*)\s*(?:=[^;]*)?;\s*$"
 )
 ACCESS_RE = re.compile(r"^\s*(public|private|protected)\s*:")
 CLASS_RE = re.compile(r"^\s*(class|struct)\s+([A-Za-z_]\w*)")
@@ -78,6 +78,11 @@ def self_test() -> int:
         "class Sample {\npublic:\n"
         "    void paint(int) override;\nprivate:\n    int count_;\n};\n"
     )
+    static_constant = (
+        "class Sample {\nprivate:\n"
+        "    static constexpr int kMidiChannel = 1;\n"
+        "    int count_;\n};\n"
+    )
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "Source").mkdir()
@@ -101,6 +106,9 @@ def self_test() -> int:
             return 1
         if findings_for_text("Source/Override.h", override):
             print("self-test failed: framework override should be ignored")
+            return 1
+        if findings_for_text("Source/Static.h", static_constant):
+            print("self-test failed: indented static constant should be ignored")
             return 1
     print("check_cpp_naming self-test OK.")
     return 0

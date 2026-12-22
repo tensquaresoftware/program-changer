@@ -20,8 +20,8 @@ F.I.R.S.T. : rapide, indépendant, répétable, auto-validant, écrit avec le co
 
 ## État réel
 
-- Logique actuelle : `Source/ProgramNumber.*` (0..127, clamp, increment, decrement, drapeau MIDI encore dans ce type)
-- Binaire : `Program-ChangerTests` (`Tests/TestProgramNumber.cpp`), sans dépendance GUI
+- Logique actuelle : `Source/ProgramNumber.*` (0..127, clamp, increment, decrement) ; `Source/ProgramChangeRequest.h` (drapeau MIDI) ; `Source/HostPrograms.*` (128 programmes, état) ; `Source/ProgramControl.h` (interface éditeur)
+- Binaire : `Program-ChangerTests` (`Tests/TestMain.cpp` et les `Tests/Test*.cpp`), sans dépendance GUI
 - CMake : `enable_testing()`, `add_test`, tests ON par défaut
 - Sources Core de test : `PROGRAM_CHANGER_CORE_SOURCES` et `PROGRAM_CHANGER_CORE_TEST_SOURCES`
 - Enregistrer tout nouveau fichier de test dans CMake
@@ -29,6 +29,6 @@ F.I.R.S.T. : rapide, indépendant, répétable, auto-validant, écrit avec le co
 
 ## Cible d’essai
 
-Voir `quality-contracts.mdc`. En phase 3 : extraire le drapeau MIDI, tester bornes, envoi, roundtrip d’état, contrat 128 programmes si extractible.
+Voir `quality-contracts.mdc`. Contrats extractibles : bornes, envoi, roundtrip d’état, 128 programmes.
 
 Pas de hardware ni de `sleep` dans les unitaires. Ne pas tester `paint()` ni `processBlock` en unitaire.

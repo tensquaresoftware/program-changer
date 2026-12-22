@@ -1,4 +1,6 @@
 #include "PluginProcessor.h"
+
+#include "HostPrograms.h"
 #include "PluginEditor.h"
 
 PluginProcessor::PluginProcessor()
@@ -9,13 +11,11 @@ PluginProcessor::PluginProcessor()
 #endif
                          .withOutput("Output", juce::AudioChannelSet::stereo(), true)
 #endif
-    )
+      )
 {
 }
 
-PluginProcessor::~PluginProcessor()
-{
-}
+PluginProcessor::~PluginProcessor() {}
 
 const juce::String PluginProcessor::getName() const
 {
@@ -56,23 +56,22 @@ double PluginProcessor::getTailLengthSeconds() const
 
 int PluginProcessor::getNumPrograms()
 {
-    return 1;
+    return HostPrograms::kCount;
 }
 
 int PluginProcessor::getCurrentProgram()
 {
-    return 0;
+    return programNumber_.get();
 }
 
 void PluginProcessor::setCurrentProgram(int index)
 {
-    juce::ignoreUnused(index);
+    applyProgramNumber(index);
 }
 
 const juce::String PluginProcessor::getProgramName(int index)
 {
-    juce::ignoreUnused(index);
-    return {};
+    return HostPrograms::nameFor(index);
 }
 
 void PluginProcessor::changeProgramName(int index, const juce::String& newName)
@@ -85,12 +84,9 @@ void PluginProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
     juce::ignoreUnused(sampleRate, samplesPerBlock);
 }
 
-void PluginProcessor::releaseResources()
-{
-}
+void PluginProcessor::releaseResources() {}
 
-void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
-                                     juce::MidiBuffer& midiMessages)
+void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
     auto totalNumInputChannels = getTotalNumInputChannels();
@@ -99,42 +95,56 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     for (auto i = totalNumInputChannels; i < totalNumOutputChannels; ++i)
         buffer.clear(i, 0, buffer.getNumSamples());
 
-    if (programNumber_.shouldSendProgramChange())
+    if (programChangeRequest_.consume())
     {
-        juce::MidiMessage programChangeMessage = juce::MidiMessage::programChange(1, programNumber_.get());
+        juce::MidiMessage programChangeMessage =
+            juce::MidiMessage::programChange(kMidiChannel, programNumber_.get());
         midiMessages.addEvent(programChangeMessage, 0);
-        programNumber_.clearSendFlag();
     }
 }
 
 juce::AudioProcessorEditor* PluginProcessor::createEditor()
 {
-    return new PluginEditor(*this);
+    return new PluginEditor(*this, *this);
 }
 
 void PluginProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
-    juce::ignoreUnused(destData);
+    const auto bytes = HostPrograms::encodeState(programNumber_.get());
+    destData.replaceAll(bytes.data(), bytes.size());
 }
 
 void PluginProcessor::setStateInformation(const void* data, int sizeInBytes)
 {
-    juce::ignoreUnused(data, sizeInBytes);
+    const auto decoded =
+        HostPrograms::decodeState(static_cast<const std::uint8_t*>(data), sizeInBytes);
+    if (!decoded)
+        return;
+
+    programNumber_.set(*decoded);
 }
 
 void PluginProcessor::setCurrentProgramNumber(int programNumber)
 {
-    programNumber_.set(programNumber);
+    applyProgramNumber(programNumber);
 }
 
 void PluginProcessor::incrementProgram()
 {
-    programNumber_.increment();
+    if (programNumber_.increment())
+        programChangeRequest_.request();
 }
 
 void PluginProcessor::decrementProgram()
 {
-    programNumber_.decrement();
+    if (programNumber_.decrement())
+        programChangeRequest_.request();
+}
+
+void PluginProcessor::applyProgramNumber(int programNumber)
+{
+    if (programNumber_.set(programNumber))
+        programChangeRequest_.request();
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

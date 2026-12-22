@@ -65,6 +65,7 @@ add_subdirectory("${JUCE_DIR}" "${CMAKE_BINARY_DIR}/JUCE")
 
 set(PLUGIN_SOURCES
     Source/ProgramNumber.cpp
+    Source/HostPrograms.cpp
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
 )
@@ -230,14 +231,19 @@ if(WIN32 AND USER_COPY_TO_SYSTEM_FOLDERS AND PLUGIN_FORMATS_LIST MATCHES "VST3")
     )
 endif()
 
-option(PROGRAM_CHANGER_BUILD_TESTS "Build ProgramNumber unit tests" ON)
+option(PROGRAM_CHANGER_BUILD_TESTS "Build Core unit tests" ON)
 if(PROGRAM_CHANGER_BUILD_TESTS)
     enable_testing()
     set(PROGRAM_CHANGER_CORE_SOURCES
         Source/ProgramNumber.cpp
+        Source/HostPrograms.cpp
     )
     set(PROGRAM_CHANGER_CORE_TEST_SOURCES
+        Tests/TestMain.cpp
         Tests/TestProgramNumber.cpp
+        Tests/TestProgramChangeRequest.cpp
+        Tests/TestHostPrograms.cpp
+        Tests/TestProgramControl.cpp
     )
     add_executable(Program-ChangerTests
         ${PROGRAM_CHANGER_CORE_TEST_SOURCES}

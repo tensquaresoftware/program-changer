@@ -207,7 +207,7 @@ Both can be enabled simultaneously. CI forces both OFF.
 
 ### Tests
 
-Core logic (`ProgramNumber`) is covered by `Program-ChangerTests`. GUI (`paint()`, editor widgets) stays manual.
+Core logic (`ProgramNumber`, send request, host programs, state roundtrip) is covered by `Program-ChangerTests`. GUI (`paint()`, editor widgets) stays manual.
 
 ```bash
 ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure

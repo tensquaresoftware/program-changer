@@ -22,46 +22,38 @@ bool testIncrementAtCeiling()
 {
     ProgramNumber program;
     program.set(ProgramNumber::kMax);
-    program.increment();
-    return program.get() == ProgramNumber::kMax;
+    return !program.increment() && program.get() == ProgramNumber::kMax;
 }
 
 bool testDecrementAtFloor()
 {
     ProgramNumber program;
-    program.decrement();
-    return program.get() == ProgramNumber::kMin;
+    return !program.decrement() && program.get() == ProgramNumber::kMin;
 }
 
 bool testUnchangedValueAtBounds()
 {
     ProgramNumber atFloor;
-    atFloor.set(ProgramNumber::kMin);
-    const bool floorUnchanged = atFloor.get() == ProgramNumber::kMin
-        && ! atFloor.shouldSendProgramChange();
+    const bool floorUnchanged =
+        !atFloor.set(ProgramNumber::kMin) && atFloor.get() == ProgramNumber::kMin;
 
     ProgramNumber atCeiling;
     atCeiling.set(ProgramNumber::kMax);
-    atCeiling.clearSendFlag();
-    atCeiling.set(ProgramNumber::kMax);
-    const bool ceilingUnchanged = atCeiling.get() == ProgramNumber::kMax
-        && ! atCeiling.shouldSendProgramChange();
+    const bool ceilingUnchanged =
+        !atCeiling.set(ProgramNumber::kMax) && atCeiling.get() == ProgramNumber::kMax;
 
     return floorUnchanged && ceilingUnchanged;
 }
-}
 
-int main()
+bool testSetReportsChange()
 {
-    if (! testClampLow())
-        return EXIT_FAILURE;
-    if (! testClampHigh())
-        return EXIT_FAILURE;
-    if (! testIncrementAtCeiling())
-        return EXIT_FAILURE;
-    if (! testDecrementAtFloor())
-        return EXIT_FAILURE;
-    if (! testUnchangedValueAtBounds())
-        return EXIT_FAILURE;
-    return EXIT_SUCCESS;
+    ProgramNumber program;
+    return program.set(ProgramNumber::kMin + 1) && program.get() == ProgramNumber::kMin + 1;
+}
+} // namespace
+
+bool runProgramNumberTests()
+{
+    return testClampLow() && testClampHigh() && testIncrementAtCeiling() &&
+           testDecrementAtFloor() && testUnchangedValueAtBounds() && testSetReportsChange();
 }

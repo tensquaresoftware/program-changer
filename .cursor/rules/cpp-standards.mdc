@@ -16,7 +16,7 @@ Anglais uniquement dans les sources : noms et commentaires.
 - Types / namespaces : `PascalCase`
 - `enum class`, valeurs `k` (`DeviceModel::kMt4`)
 - Constantes : `kMaxBufferSize`
-- Membres privés : suffixe `_` (`gain_`, `currentProgramNumber_`, `shouldSendProgramChange_`)
+- Membres privés : suffixe `_` (`gain_`, `currentProgramNumber_`, `programChangeRequest_`)
 - Pas de magie numérique : constante nommée
 
 ## Fichiers

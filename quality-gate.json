@@ -3,10 +3,16 @@
   "scopes": ["Source/", "Tests/"],
   "gui_markers": ["PluginEditor"],
   "glue_markers": [],
-  "core_roots": ["Source/PluginProcessor", "Source/ProgramNumber"],
+  "core_roots": [
+    "Source/PluginProcessor",
+    "Source/ProgramNumber",
+    "Source/ProgramChangeRequest",
+    "Source/ProgramControl",
+    "Source/HostPrograms"
+  ],
   "gui_include_needles": ["PluginEditor.h"],
   "create_editor_files": ["Source/PluginProcessor.cpp"],
   "realtime_callbacks": ["processBlock"],
-  "trial_gates_mode": "report",
-  "trial_gates_scope_note": "Phase 2: new gates report findings and do not fail the command. Phase 3 end: set block."
+  "trial_gates_mode": "block",
+  "trial_gates_scope_note": "Phase 3: trial gates block on the whole Source/ and Tests/ tree."
 }

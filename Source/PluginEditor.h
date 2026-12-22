@@ -3,14 +3,14 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
-#include "PluginProcessor.h"
+#include "ProgramControl.h"
 
 class PluginEditor : public juce::AudioProcessorEditor,
                      public juce::Button::Listener,
                      public juce::Slider::Listener
 {
-public:
-    explicit PluginEditor(PluginProcessor&);
+  public:
+    PluginEditor(juce::AudioProcessor& audioProcessor, ProgramControl& programControl);
     ~PluginEditor() override;
 
     void paint(juce::Graphics&) override;
@@ -19,13 +19,13 @@ public:
     void buttonClicked(juce::Button* button) override;
     void sliderValueChanged(juce::Slider* slider) override;
 
-private:
-    PluginProcessor& processorRef;
+  private:
+    ProgramControl& programControl_;
 
-    juce::TextButton decrementButton;
-    juce::TextButton incrementButton;
-    juce::Slider currentProgramSlider;
-    juce::Label currentProgramLabel;
+    juce::TextButton decrementButton_;
+    juce::TextButton incrementButton_;
+    juce::Slider currentProgramSlider_;
+    juce::Label currentProgramLabel_;
 
     void updateButtonStates();
     void updateSliderValue();
