@@ -1,0 +1,49 @@
+---
+description: Revue qualité courte obligatoire — SOLID, DRY, KISS, refus clair
+alwaysApply: true
+---
+
+# Revue qualité courte
+
+Levier 3 de l’essai. Une porte verte ne suffit plus si SOLID / DRY / KISS sont sales.
+
+Pas de score. Pas de mémoire. Bornée au diff, sauf la passe unique de remise à niveau (phase 3 : tout l’arbre).
+
+## Quand
+
+- Fin de tâche de code.
+- Avant de dire qu’une PR / un merge est prêt (`merge-ready.mdc`).
+- Pendant l’essai : Guillaume voit ce verdict. L’agent ne s’auto-absout pas.
+
+## Forme obligatoire
+
+```markdown
+## Revue qualité
+
+- Portes : …
+- Build / tests : …
+- SRP : …
+- OCP : …
+- LSP : …
+- ISP : …
+- DIP : …
+- DRY : …
+- KISS : …
+- Standards (noms, bornes, format) : …
+- Verdict : propre / sale
+- Refus : oui / non — motif en une phrase
+```
+
+## Refus obligatoire
+
+Refus si l’un de ces points est vrai sur le code touché, ou sur tout l’arbre en phase 3 :
+
+- une classe a deux raisons de changer, ou sert deux acteurs, sans extraction réelle
+- une évolution oblige à recopier une borne, un canal, un contrat déjà nommé ailleurs
+- un override hôte vide casse ce que l’hôte est en droit d’attendre (état, programmes)
+- l’éditeur dépend d’une surface processeur qu’il n’utilise pas
+- la politique dépend d’un détail concret alors qu’une frontière étroite suffit
+- une duplication confirmée reste en place sans raison
+- le dessin est plus compliqué que le besoin
+
+Les portes actuelles restent bloquantes. Les nouvelles portes d’essai sont en constat jusqu’à la fin de la phase 3 (`quality-gate.json` → `trial_gates_mode`).

@@ -1,0 +1,35 @@
+---
+description: Contrats cibles Program-Changer — essai qualité, réalisation en phase 3
+alwaysApply: true
+---
+
+# Contrats cibles
+
+Cible écrite de l’essai. Le code actuel peut encore s’en écarter jusqu’à la phase 3.
+
+## ProgramNumber
+
+- Index 0..127, une responsabilité : porter le numéro de programme.
+- Bornes nommées `ProgramNumber::kMin` / `kMax`, une seule source.
+- Le drapeau d’envoi MIDI n’habite plus dans `ProgramNumber`.
+
+## Processeur et hôte
+
+- `PluginProcessor` orchestre et envoie le MIDI.
+- Canal MIDI actuel : 1, déjà dans le code. Ne pas inventer un autre canal.
+- État hôte : le programme courant se sauve et se restaure.
+- Programmes hôte : contrat honnête à 128. L’hôte voit 128 programmes, le programme courant suit l’index. Noms simples (`Program 1` …) si le produit n’a pas de noms métier.
+- `getStateInformation` / `setStateInformation` / `getNumPrograms` / `getCurrentProgram` / `setCurrentProgram` tiennent ce contrat.
+
+## Éditeur
+
+- `PluginEditor` dépend d’une interface étroite, pas du `PluginProcessor` entier.
+- `createEditor` peut rester la fabrique JUCE.
+- `PluginProcessor.h` ne connaît toujours pas `PluginEditor`.
+- L’arbre reste plat : pas de `Source/Core/` ni de `Source/GUI/`.
+
+## Tests
+
+- Tout contrat extractible se teste sans GUI.
+- Le harnais Core reste `Program-ChangerTests`, sans lien JUCE tant qu’un type extractible n’exige pas JUCE.
+- Si un test d’état exige JUCE : le plus petit harnais, pas toute la GUI.

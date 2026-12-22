@@ -33,6 +33,8 @@ Pack C++, `.cursor/rules/` :
 - `realtime.mdc`
 - `merge-ready.mdc`
 - `branch-pr-flow.mdc`
+- `quality-contracts.mdc`
+- `quality-review.mdc`
 
 Ne pas coller l’overlay BMad. Le métier reste dans le dépôt.
 
@@ -47,6 +49,8 @@ bash Scripts/quality/run_quality_gate.sh
 Mêmes commandes qu’en CI. Seuils sur le **diff**, pas Boy Scout du fichier entier.
 
 Si une porte échoue : corriger le finding. Ne pas assouplir les plafonds.
+
+Fin de tâche : portes, puis revue courte `quality-review.mdc`.
 
 Build du preset local. Apple Silicon Debug :
 
