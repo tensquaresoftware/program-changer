@@ -11,9 +11,9 @@ bool MidiChannel::set(int midiChannel)
 {
     const int clamped = clamp(midiChannel);
 
-    if (currentMidiChannel_ == clamped)
+    if (currentMidiChannel_.load() == clamped)
         return false;
 
-    currentMidiChannel_ = clamped;
+    currentMidiChannel_.store(clamped);
     return true;
 }

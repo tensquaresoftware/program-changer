@@ -1,19 +1,16 @@
 #pragma once
 
+#include <atomic>
+
 class ProgramChangeRequest
 {
   public:
-    void request() noexcept { pending_ = true; }
-    bool isPending() const noexcept { return pending_; }
-    void clear() noexcept { pending_ = false; }
+    void request() noexcept { pending_.store(true); }
+    bool isPending() const noexcept { return pending_.load(); }
+    void clear() noexcept { pending_.store(false); }
 
-    bool consume() noexcept
-    {
-        const bool wasPending = pending_;
-        pending_ = false;
-        return wasPending;
-    }
+    bool consume() noexcept { return pending_.exchange(false); }
 
   private:
-    bool pending_ = false;
+    std::atomic<bool> pending_{false};
 };

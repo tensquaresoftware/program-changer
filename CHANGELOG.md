@@ -6,6 +6,7 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
+- Keep Program Change send safe between the audio thread and the editor.
 - Send Program Change from Standalone to the selected MIDI output port.
 - Let the user pick a MIDI output port and restore that port from host state.
 - Let the user pick MIDI channel 1 to 16 and restore that channel from host state.

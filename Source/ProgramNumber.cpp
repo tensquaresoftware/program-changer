@@ -11,25 +11,29 @@ bool ProgramNumber::set(int programNumber)
 {
     const int clamped = clamp(programNumber);
 
-    if (currentProgramNumber_ == clamped)
+    if (currentProgramNumber_.load() == clamped)
         return false;
 
-    currentProgramNumber_ = clamped;
+    currentProgramNumber_.store(clamped);
     return true;
 }
 
 bool ProgramNumber::increment()
 {
-    if (currentProgramNumber_ >= kMax)
+    const int current = currentProgramNumber_.load();
+
+    if (current >= kMax)
         return false;
 
-    return set(currentProgramNumber_ + 1);
+    return set(current + 1);
 }
 
 bool ProgramNumber::decrement()
 {
-    if (currentProgramNumber_ <= kMin)
+    const int current = currentProgramNumber_.load();
+
+    if (current <= kMin)
         return false;
 
-    return set(currentProgramNumber_ - 1);
+    return set(current - 1);
 }
