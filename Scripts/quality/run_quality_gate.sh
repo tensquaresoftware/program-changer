@@ -24,6 +24,8 @@ Usage: run_quality_gate.sh [options]
   --base REF    Diff base (default: origin/main, else main, else HEAD~1)
                 Missing base: first-import fallback (comments blocking)
   --all         Full-tree diagnostic for lizard / comments (exit 0 on those)
+                Trial gates still scan Source/ and Tests/; mode comes from
+                quality-gate.json trial_gates_mode (report or block)
   -h, --help    Show this help
 EOF
 }
@@ -78,11 +80,39 @@ CHECK_PATHS="$(resolve_common check_machine_paths.py)"
 LINT_CPP="$SCRIPT_DIR/lint_touched.py"
 CHECK_LAYERS="$SCRIPT_DIR/check_core_gui_includes.py"
 CHECK_REALTIME="$SCRIPT_DIR/check_realtime.py"
+TEST_TRIAL="$SCRIPT_DIR/test_trial_gates.py"
+TRIAL_GATES=(
+  "$SCRIPT_DIR/check_cpp_naming.py"
+  "$SCRIPT_DIR/check_magic_numbers.py"
+  "$SCRIPT_DIR/check_cpp_format.py"
+  "$SCRIPT_DIR/check_source_english.py"
+  "$SCRIPT_DIR/check_core_tests.py"
+)
 
 if [ ! -f "$LINT_CPP" ] || [ ! -f "$CHECK_REALTIME" ]; then
   echo "Missing C++ gate script next to run_quality_gate.sh" >&2
   exit 2
 fi
+
+if [ ! -f "$TEST_TRIAL" ]; then
+  echo "Missing trial gate self-test next to run_quality_gate.sh" >&2
+  exit 2
+fi
+
+for trial_gate in "${TRIAL_GATES[@]}"; do
+  if [ ! -f "$trial_gate" ]; then
+    echo "Missing trial gate script: $trial_gate" >&2
+    exit 2
+  fi
+done
+
+run_trial_gates() {
+  python3 "$TEST_TRIAL"
+  local trial_gate
+  for trial_gate in "${TRIAL_GATES[@]}"; do
+    python3 "$trial_gate" --root "$ROOT"
+  done
+}
 
 if ! python3 -c "import lizard" 2>/dev/null; then
   echo "Missing dependency: lizard." >&2
@@ -118,6 +148,7 @@ if [ "$ALL" = true ]; then
   python3 "$LINT_CPP" --root "$ROOT" --all
   python3 "$CHECK_LAYERS" --root "$ROOT" --all
   python3 "$CHECK_REALTIME" --root "$ROOT" --all
+  run_trial_gates
   exit 0
 fi
 
@@ -130,6 +161,7 @@ else
   python3 "$CHECK_LAYERS" --root "$ROOT" --base "$BASE"
 fi
 python3 "$CHECK_REALTIME" --root "$ROOT" --base "$BASE"
+run_trial_gates
 
 echo
 echo "Quality gate OK."

@@ -6,5 +6,7 @@
   "core_roots": ["Source/PluginProcessor", "Source/ProgramNumber"],
   "gui_include_needles": ["PluginEditor.h"],
   "create_editor_files": ["Source/PluginProcessor.cpp"],
-  "realtime_callbacks": ["processBlock"]
+  "realtime_callbacks": ["processBlock"],
+  "trial_gates_mode": "report",
+  "trial_gates_scope_note": "Phase 2: new gates report findings and do not fail the command. Phase 3 end: set block."
 }

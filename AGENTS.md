@@ -48,6 +48,12 @@ bash Scripts/quality/run_quality_gate.sh
 
 Mêmes commandes qu’en CI. Seuils sur le **diff**, pas Boy Scout du fichier entier.
 
+Portes actuelles, bloquantes : chemins machine, commentaires, plafonds, couches, temps réel.
+
+Portes d’essai, tout l’arbre `Source/` et `Tests/` : nommage, magie numérique, format, anglais, contrats testables. Auto-test : `Scripts/quality/test_trial_gates.py`. Mode : `quality-gate.json` → `trial_gates_mode` (`report` en phase 2, `block` en fin de phase 3). En `report`, elles affichent, elles ne font pas échouer la commande.
+
+`clang-format` : `.clang-format` d’essai. S’il est absent du `PATH`, la porte format garde les contrôles texte (tabulations, espaces de fin, `NULL`) et cherche aussi `xcrun`. Dette datée seulement si aucun `clang-format` n’est trouvable.
+
 Si une porte échoue : corriger le finding. Ne pas assouplir les plafonds.
 
 Fin de tâche : portes, puis revue courte `quality-review.mdc`.

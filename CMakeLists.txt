@@ -233,9 +233,15 @@ endif()
 option(PROGRAM_CHANGER_BUILD_TESTS "Build ProgramNumber unit tests" ON)
 if(PROGRAM_CHANGER_BUILD_TESTS)
     enable_testing()
-    add_executable(Program-ChangerTests
-        Tests/TestProgramNumber.cpp
+    set(PROGRAM_CHANGER_CORE_SOURCES
         Source/ProgramNumber.cpp
+    )
+    set(PROGRAM_CHANGER_CORE_TEST_SOURCES
+        Tests/TestProgramNumber.cpp
+    )
+    add_executable(Program-ChangerTests
+        ${PROGRAM_CHANGER_CORE_TEST_SOURCES}
+        ${PROGRAM_CHANGER_CORE_SOURCES}
     )
     target_include_directories(Program-ChangerTests PRIVATE Source)
     target_compile_features(Program-ChangerTests PRIVATE cxx_std_23)
