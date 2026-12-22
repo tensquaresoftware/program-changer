@@ -18,6 +18,7 @@ Socle commun, `.cursor/rules/` :
 
 - `communication-fr.mdc`
 - `commits-on-request.mdc`
+- `chantier-on-branch.mdc`
 - `repo-language.mdc`
 - `comments.mdc`
 - `clean-code-principles.mdc`
@@ -84,4 +85,4 @@ La licence du dépôt est MIT. Le fichier est `LICENSE`.
 
 ## Git
 
-Commit, push, PR, merge : seulement sur demande explicite.
+Un chantier se fait sur une branche (`chantier-on-branch.mdc`). Commit, push, PR, merge : seulement sur demande explicite.

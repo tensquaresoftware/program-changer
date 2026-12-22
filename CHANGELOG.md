@@ -6,6 +6,7 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
+- Require each chantier to land on a dedicated branch; keep `main` for green PR merges.
 - Keep Program Change send safe between the audio thread and the editor.
 - Send Program Change from Standalone to the selected MIDI output port.
 - Let the user pick a MIDI output port and restore that port from host state.
