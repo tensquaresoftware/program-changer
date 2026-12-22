@@ -8,8 +8,10 @@ It is not a `juce_add_gui_app`.
 - `Source/PluginProcessor.{h,cpp}` — the `juce::AudioProcessor` (orchestration, MIDI).
 - `Source/PluginEditor.{h,cpp}` — the `juce::AudioProcessorEditor` (GUI).
 - `Source/ProgramNumber.{h,cpp}` — program index 0..127, clamp, increment, decrement.
+- `Source/MidiChannel.{h,cpp}` — MIDI channel 1..16, clamp.
 - `Source/ProgramChangeRequest.h` — pending MIDI program-change flag.
-- `Source/ProgramControl.h` — narrow editor interface.
+- `Source/ProgramControl.h` — narrow editor interface for the program.
+- `Source/MidiChannelControl.h` — narrow editor interface for the MIDI channel.
 - `Source/HostPrograms.{h,cpp}` — 128 host program names and state bytes.
 - `Tests/` — Core tests, no GUI dependency.
 - `CMakeLists.txt` — build configuration; register new `.cpp` files there.

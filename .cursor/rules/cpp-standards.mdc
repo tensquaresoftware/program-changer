@@ -44,6 +44,6 @@ Voir `juce-layers.mdc` et `realtime.mdc`. Ne pas réécrire une signature JUCE p
 ## Portes d’essai
 
 - Nommage : `Scripts/quality/check_cpp_naming.py` — membres privés `_`, pas de jugement des overrides JUCE.
-- Magie numérique : `Scripts/quality/check_magic_numbers.py` — `0` / `127` via `ProgramNumber::kMin` / `kMax` ; canal MIDI via constante nommée.
+- Magie numérique : `Scripts/quality/check_magic_numbers.py` — `0` / `127` via `ProgramNumber::kMin` / `kMax` ; canal MIDI via `MidiChannel` ou une constante nommée.
 - Format : `Scripts/quality/check_cpp_format.py` — 4 espaces utiles, `nullptr`, `.clang-format` si `clang-format` est disponible.
 - Anglais : `Scripts/quality/check_source_english.py` — ASCII dans `Source/` et `Tests/`.

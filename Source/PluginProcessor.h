@@ -2,11 +2,15 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "MidiChannel.h"
+#include "MidiChannelControl.h"
 #include "ProgramChangeRequest.h"
 #include "ProgramControl.h"
 #include "ProgramNumber.h"
 
-class PluginProcessor : public juce::AudioProcessor, public ProgramControl
+class PluginProcessor : public juce::AudioProcessor,
+                        public ProgramControl,
+                        public MidiChannelControl
 {
   public:
     PluginProcessor();
@@ -40,12 +44,14 @@ class PluginProcessor : public juce::AudioProcessor, public ProgramControl
     void incrementProgram() override;
     void decrementProgram() override;
 
-  private:
-    static constexpr int kMidiChannel = 1;
+    int getMidiChannel() const override { return midiChannel_.get(); }
+    void setMidiChannel(int midiChannel) override;
 
+  private:
     void applyProgramNumber(int programNumber);
 
     ProgramNumber programNumber_;
+    MidiChannel midiChannel_;
     ProgramChangeRequest programChangeRequest_;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)

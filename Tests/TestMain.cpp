@@ -4,6 +4,8 @@ bool runProgramNumberTests();
 bool runProgramChangeRequestTests();
 bool runHostProgramsTests();
 bool runProgramControlTests();
+bool runMidiChannelTests();
+bool runMidiChannelControlTests();
 
 int main()
 {
@@ -14,6 +16,10 @@ int main()
     if (!runHostProgramsTests())
         return EXIT_FAILURE;
     if (!runProgramControlTests())
+        return EXIT_FAILURE;
+    if (!runMidiChannelTests())
+        return EXIT_FAILURE;
+    if (!runMidiChannelControlTests())
         return EXIT_FAILURE;
     return EXIT_SUCCESS;
 }

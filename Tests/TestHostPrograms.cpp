@@ -28,22 +28,26 @@ bool testInvalidNameIsEmpty()
 bool testStateRoundtrip()
 {
     const int program = ProgramNumber::kMin + 5;
-    const auto encoded = HostPrograms::encodeState(program);
+    const int channel = MidiChannel::kMin + 3;
+    const auto encoded = HostPrograms::encodeState(program, channel);
     const auto decoded =
         HostPrograms::decodeState(encoded.data(), static_cast<int>(encoded.size()));
-    return decoded.has_value() && *decoded == program;
+    return decoded.has_value() && decoded->programIndex == program &&
+           decoded->midiChannel == channel;
 }
 
 bool testStateRoundtripAtBounds()
 {
-    const auto floorBytes = HostPrograms::encodeState(ProgramNumber::kMin);
-    const auto ceilingBytes = HostPrograms::encodeState(ProgramNumber::kMax);
+    const auto floorBytes = HostPrograms::encodeState(ProgramNumber::kMin, MidiChannel::kMin);
+    const auto ceilingBytes = HostPrograms::encodeState(ProgramNumber::kMax, MidiChannel::kMax);
     const auto floor =
         HostPrograms::decodeState(floorBytes.data(), static_cast<int>(floorBytes.size()));
     const auto ceiling =
         HostPrograms::decodeState(ceilingBytes.data(), static_cast<int>(ceilingBytes.size()));
-    return floor.has_value() && *floor == ProgramNumber::kMin && ceiling.has_value() &&
-           *ceiling == ProgramNumber::kMax;
+    return floor.has_value() && floor->programIndex == ProgramNumber::kMin &&
+           floor->midiChannel == MidiChannel::kMin && ceiling.has_value() &&
+           ceiling->programIndex == ProgramNumber::kMax &&
+           ceiling->midiChannel == MidiChannel::kMax;
 }
 
 bool testDecodeRejectsGarbage()
@@ -55,10 +59,20 @@ bool testDecodeRejectsGarbage()
 
 bool testEncodeClampsOutOfRange()
 {
-    const auto encoded = HostPrograms::encodeState(200);
+    const auto encoded = HostPrograms::encodeState(200, MidiChannel::kMax + 4);
     const auto decoded =
         HostPrograms::decodeState(encoded.data(), static_cast<int>(encoded.size()));
-    return decoded.has_value() && *decoded == ProgramNumber::kMax;
+    return decoded.has_value() && decoded->programIndex == ProgramNumber::kMax &&
+           decoded->midiChannel == MidiChannel::kMax;
+}
+
+bool testLegacyStateKeepsDefaultChannel()
+{
+    const std::uint8_t legacy[] = {'P', 'C', 'S', '1',
+                                   static_cast<std::uint8_t>(ProgramNumber::kMin + 2)};
+    const auto decoded = HostPrograms::decodeState(legacy, static_cast<int>(sizeof(legacy)));
+    return decoded.has_value() && decoded->programIndex == ProgramNumber::kMin + 2 &&
+           decoded->midiChannel == MidiChannel::kMin;
 }
 } // namespace
 
@@ -66,5 +80,5 @@ bool runHostProgramsTests()
 {
     return testProgramCount() && testNamesAreOneBased() && testInvalidNameIsEmpty() &&
            testStateRoundtrip() && testStateRoundtripAtBounds() && testDecodeRejectsGarbage() &&
-           testEncodeClampsOutOfRange();
+           testEncodeClampsOutOfRange() && testLegacyStateKeepsDefaultChannel();
 }

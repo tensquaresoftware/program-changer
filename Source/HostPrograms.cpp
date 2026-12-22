@@ -3,8 +3,16 @@
 namespace
 {
 constexpr std::uint8_t kMagic[] = {'P', 'C', 'S', '1'};
-constexpr int kStateSize = 5;
+constexpr int kLegacyStateSize = 5;
+constexpr int kStateSize = 6;
 constexpr int kIndexOffset = 4;
+constexpr int kChannelOffset = 5;
+
+bool hasMagic(const std::uint8_t* data)
+{
+    return data[0] == kMagic[0] && data[1] == kMagic[1] && data[2] == kMagic[2] &&
+           data[3] == kMagic[3];
+}
 } // namespace
 
 std::string HostPrograms::nameFor(int index)
@@ -15,24 +23,39 @@ std::string HostPrograms::nameFor(int index)
     return "Program " + std::to_string(index - ProgramNumber::kMin + 1);
 }
 
-std::vector<std::uint8_t> HostPrograms::encodeState(int programIndex)
+std::vector<std::uint8_t> HostPrograms::encodeState(int programIndex, int midiChannel)
 {
     ProgramNumber program;
     program.set(programIndex);
 
-    return {kMagic[0], kMagic[1], kMagic[2], kMagic[3], static_cast<std::uint8_t>(program.get())};
+    MidiChannel channel;
+    channel.set(midiChannel);
+
+    return {kMagic[0],
+            kMagic[1],
+            kMagic[2],
+            kMagic[3],
+            static_cast<std::uint8_t>(program.get()),
+            static_cast<std::uint8_t>(channel.get())};
 }
 
-std::optional<int> HostPrograms::decodeState(const std::uint8_t* data, int sizeInBytes)
+std::optional<HostState> HostPrograms::decodeState(const std::uint8_t* data, int sizeInBytes)
 {
-    if (data == nullptr || sizeInBytes < kStateSize)
+    if (data == nullptr || sizeInBytes < kLegacyStateSize)
         return std::nullopt;
 
-    if (data[0] != kMagic[0] || data[1] != kMagic[1] || data[2] != kMagic[2] ||
-        data[3] != kMagic[3])
+    if (!hasMagic(data))
         return std::nullopt;
 
+    HostState state;
     ProgramNumber program;
     program.set(static_cast<int>(data[kIndexOffset]));
-    return program.get();
+    state.programIndex = program.get();
+
+    MidiChannel channel;
+    if (sizeInBytes >= kStateSize)
+        channel.set(static_cast<int>(data[kChannelOffset]));
+
+    state.midiChannel = channel.get();
+    return state;
 }

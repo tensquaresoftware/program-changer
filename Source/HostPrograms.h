@@ -5,7 +5,14 @@
 #include <string>
 #include <vector>
 
+#include "MidiChannel.h"
 #include "ProgramNumber.h"
+
+struct HostState
+{
+    int programIndex = ProgramNumber::kMin;
+    int midiChannel = MidiChannel::kMin;
+};
 
 class HostPrograms
 {
@@ -13,6 +20,6 @@ class HostPrograms
     static constexpr int kCount = ProgramNumber::kMax - ProgramNumber::kMin + 1;
 
     static std::string nameFor(int index);
-    static std::vector<std::uint8_t> encodeState(int programIndex);
-    static std::optional<int> decodeState(const std::uint8_t* data, int sizeInBytes);
+    static std::vector<std::uint8_t> encodeState(int programIndex, int midiChannel);
+    static std::optional<HostState> decodeState(const std::uint8_t* data, int sizeInBytes);
 };

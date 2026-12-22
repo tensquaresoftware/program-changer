@@ -65,6 +65,7 @@ add_subdirectory("${JUCE_DIR}" "${CMAKE_BINARY_DIR}/JUCE")
 
 set(PLUGIN_SOURCES
     Source/ProgramNumber.cpp
+    Source/MidiChannel.cpp
     Source/HostPrograms.cpp
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp
@@ -236,6 +237,7 @@ if(PROGRAM_CHANGER_BUILD_TESTS)
     enable_testing()
     set(PROGRAM_CHANGER_CORE_SOURCES
         Source/ProgramNumber.cpp
+        Source/MidiChannel.cpp
         Source/HostPrograms.cpp
     )
     set(PROGRAM_CHANGER_CORE_TEST_SOURCES
@@ -244,6 +246,8 @@ if(PROGRAM_CHANGER_BUILD_TESTS)
         Tests/TestProgramChangeRequest.cpp
         Tests/TestHostPrograms.cpp
         Tests/TestProgramControl.cpp
+        Tests/TestMidiChannel.cpp
+        Tests/TestMidiChannelControl.cpp
     )
     add_executable(Program-ChangerTests
         ${PROGRAM_CHANGER_CORE_TEST_SOURCES}
