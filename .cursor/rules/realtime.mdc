@@ -30,4 +30,6 @@ La **sûreté temps réel** gagne sur KISS, SOLID, et sur un plafond de lignes. 
 
 La preuve lock-free et l’absence de course ne sont pas automatisées. Pas de grep `new` sur tout le fichier.
 
+La revue courte `quality-review.mdc` juge ce point et refuse si `processBlock` lit ou écrit un état partagé avec un autre thread sans contrat lock-free.
+
 Hors JUCE : même esprit sur les callbacks de transfert. Ce dépôt est un plugin JUCE ; le callback concerné est `processBlock`.

@@ -1,11 +1,11 @@
 ---
-description: Revue qualité courte obligatoire — SOLID, DRY, KISS, refus clair
+description: Revue qualité courte obligatoire — SOLID, DRY, KISS, temps réel, refus clair
 alwaysApply: true
 ---
 
 # Revue qualité courte
 
-Levier 3 de l’essai. Une porte verte ne suffit plus si SOLID / DRY / KISS sont sales.
+Levier 3 de l’essai. Une porte verte ne suffit plus si SOLID / DRY / KISS sont sales, ou si `processBlock` partage un état sans contrat lock-free.
 
 Pas de score. Pas de mémoire. Bornée au diff, sauf la passe unique de remise à niveau (phase 3 : tout l’arbre).
 
@@ -29,6 +29,7 @@ Pas de score. Pas de mémoire. Bornée au diff, sauf la passe unique de remise �
 - DIP : …
 - DRY : …
 - KISS : …
+- Temps réel : …
 - Standards (noms, bornes, format) : …
 - Verdict : propre / sale
 - Refus : oui / non — motif en une phrase
@@ -45,5 +46,8 @@ Refus si l’un de ces points est vrai sur le code touché, ou sur tout l’arbr
 - la politique dépend d’un détail concret alors qu’une frontière étroite suffit
 - une duplication confirmée reste en place sans raison
 - le dessin est plus compliqué que le besoin
+- `processBlock` lit ou écrit un état partagé avec un autre thread sans contrat lock-free
+
+La porte `check_realtime.py` ne voit que la denylist. L’absence de course se juge ici. Pas de nouvelle porte pour ça.
 
 Les portes actuelles restent bloquantes. Les portes d’essai bloquent tout l’arbre (`quality-gate.json` → `trial_gates_mode: block`).

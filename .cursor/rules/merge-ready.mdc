@@ -17,6 +17,6 @@ Quand Guillaume demande si une PR / un merge / une branche est prête pour `main
 6. Croiser GitHub : CI de `main` et de la PR (`gh pr view` / `gh run list`). Le check requis est `ci-success`.
 7. Verdict en français : oui / non / oui sous conditions, avec les preuves
 
-Les seules portes actuelles ne suffisent plus à dire « prêt ». SOLID / DRY / KISS passent par la revue courte, pas par un score.
+Les seules portes actuelles ne suffisent plus à dire « prêt ». SOLID / DRY / KISS et le temps réel passent par la revue courte, pas par un score.
 
 Ne pas créer de PR ni pusher sauf demande explicite.

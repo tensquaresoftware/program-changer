@@ -56,7 +56,7 @@ Portes d’essai, tout l’arbre `Source/` et `Tests/` : nommage, magie numériq
 
 Si une porte échoue : corriger le finding. Ne pas assouplir les plafonds.
 
-Fin de tâche : portes, puis revue courte `quality-review.mdc`.
+Fin de tâche : portes, puis revue courte `quality-review.mdc` (SOLID, DRY, KISS, temps réel).
 
 Build du preset local. Apple Silicon Debug :
 
