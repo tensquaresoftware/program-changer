@@ -248,6 +248,7 @@ if(PROGRAM_CHANGER_BUILD_TESTS)
         Tests/TestProgramControl.cpp
         Tests/TestMidiChannel.cpp
         Tests/TestMidiChannelControl.cpp
+        Tests/TestMidiOutputControl.cpp
     )
     add_executable(Program-ChangerTests
         ${PROGRAM_CHANGER_CORE_TEST_SOURCES}

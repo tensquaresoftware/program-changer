@@ -12,6 +12,7 @@ struct HostState
 {
     int programIndex = ProgramNumber::kMin;
     int midiChannel = MidiChannel::kMin;
+    std::string midiOutputIdentifier;
 };
 
 class HostPrograms
@@ -20,6 +21,7 @@ class HostPrograms
     static constexpr int kCount = ProgramNumber::kMax - ProgramNumber::kMin + 1;
 
     static std::string nameFor(int index);
-    static std::vector<std::uint8_t> encodeState(int programIndex, int midiChannel);
+    static std::vector<std::uint8_t> encodeState(int programIndex, int midiChannel,
+                                                 const std::string& midiOutputIdentifier);
     static std::optional<HostState> decodeState(const std::uint8_t* data, int sizeInBytes);
 };

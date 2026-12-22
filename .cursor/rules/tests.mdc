@@ -20,7 +20,7 @@ F.I.R.S.T. : rapide, indépendant, répétable, auto-validant, écrit avec le co
 
 ## État réel
 
-- Logique actuelle : `Source/ProgramNumber.*` (0..127, clamp, increment, decrement) ; `Source/MidiChannel.*` (1..16, clamp) ; `Source/ProgramChangeRequest.h` (drapeau MIDI) ; `Source/HostPrograms.*` (128 programmes, état programme + canal) ; `Source/ProgramControl.h` et `Source/MidiChannelControl.h` (interfaces éditeur)
+- Logique actuelle : `Source/ProgramNumber.*` (0..127, clamp, increment, decrement) ; `Source/MidiChannel.*` (1..16, clamp) ; `Source/ProgramChangeRequest.h` (drapeau MIDI) ; `Source/HostPrograms.*` (128 programmes, état programme + canal + port MIDI Out) ; `Source/ProgramControl.h`, `Source/MidiChannelControl.h` et `Source/MidiOutputControl.h` (interfaces éditeur)
 - Binaire : `Program-ChangerTests` (`Tests/TestMain.cpp` et les `Tests/Test*.cpp`), sans dépendance GUI
 - CMake : `enable_testing()`, `add_test`, tests ON par défaut
 - Sources Core de test : `PROGRAM_CHANGER_CORE_SOURCES` et `PROGRAM_CHANGER_CORE_TEST_SOURCES`
@@ -29,6 +29,6 @@ F.I.R.S.T. : rapide, indépendant, répétable, auto-validant, écrit avec le co
 
 ## Cible d’essai
 
-Voir `quality-contracts.mdc`. Contrats extractibles : bornes programme et canal, envoi, roundtrip d’état, 128 programmes.
+Voir `quality-contracts.mdc`. Contrats extractibles : bornes programme et canal, envoi, roundtrip d’état, 128 programmes, identifiant de port MIDI Out.
 
 Pas de hardware ni de `sleep` dans les unitaires. Ne pas tester `paint()` ni `processBlock` en unitaire.

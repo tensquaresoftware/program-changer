@@ -1,9 +1,13 @@
 #pragma once
 
+#include <string>
+#include <vector>
+
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "MidiChannelControl.h"
+#include "MidiOutputControl.h"
 #include "ProgramControl.h"
 
 class PluginEditor : public juce::AudioProcessorEditor,
@@ -13,7 +17,7 @@ class PluginEditor : public juce::AudioProcessorEditor,
 {
   public:
     PluginEditor(juce::AudioProcessor& audioProcessor, ProgramControl& programControl,
-                 MidiChannelControl& midiChannelControl);
+                 MidiChannelControl& midiChannelControl, MidiOutputControl& midiOutputControl);
     ~PluginEditor() override;
 
     void paint(juce::Graphics&) override;
@@ -26,6 +30,7 @@ class PluginEditor : public juce::AudioProcessorEditor,
   private:
     ProgramControl& programControl_;
     MidiChannelControl& midiChannelControl_;
+    MidiOutputControl& midiOutputControl_;
 
     juce::TextButton decrementButton_;
     juce::TextButton incrementButton_;
@@ -33,9 +38,13 @@ class PluginEditor : public juce::AudioProcessorEditor,
     juce::Label currentProgramLabel_;
     juce::ComboBox midiChannelBox_;
     juce::Label midiChannelLabel_;
+    juce::ComboBox midiOutputBox_;
+    juce::Label midiOutputLabel_;
+    std::vector<std::string> midiOutputIdentifiers_;
 
     void configureProgramControls();
     void configureMidiChannelControl();
+    void configureMidiOutputControl();
     void updateButtonStates();
     void updateSliderValue();
 

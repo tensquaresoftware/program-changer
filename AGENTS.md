@@ -4,7 +4,7 @@ Réponds à Guillaume en français. Code, identifiants, chemins, commandes : ang
 
 Plugin JUCE 9.0.7 (`juce_add_plugin`), formats AU + VST3 + Standalone. Ce n’est pas une app `juce_add_gui_app`.
 
-Arbre source plat : `Source/PluginProcessor.*`, `Source/PluginEditor.*`, `Source/ProgramNumber.*`, `Source/MidiChannel.*`, `Source/ProgramChangeRequest.h`, `Source/ProgramControl.h`, `Source/MidiChannelControl.h`, `Source/HostPrograms.*`. Pas de `Source/Core/` ni de `Source/GUI/`.
+Arbre source plat : `Source/PluginProcessor.*`, `Source/PluginEditor.*`, `Source/ProgramNumber.*`, `Source/MidiChannel.*`, `Source/ProgramChangeRequest.h`, `Source/ProgramControl.h`, `Source/MidiChannelControl.h`, `Source/MidiOutputControl.h`, `Source/HostPrograms.*`. Pas de `Source/Core/` ni de `Source/GUI/`.
 
 `.luthier.json` est un sidecar Luthier, pas un overlay BMad. Pas de BMad dans ce dépôt.
 

@@ -6,6 +6,8 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
+- Send Program Change from Standalone to the selected MIDI output port.
+- Let the user pick a MIDI output port and restore that port from host state.
 - Let the user pick MIDI channel 1 to 16 and restore that channel from host state.
 - Restore the current program from host state and expose 128 host programs named `Program 1` to `Program 128`.
 - Build against JUCE 9.0.7. Product version stays `1.0.0`.

@@ -12,6 +12,7 @@ It is not a `juce_add_gui_app`.
 - `Source/ProgramChangeRequest.h` — pending MIDI program-change flag.
 - `Source/ProgramControl.h` — narrow editor interface for the program.
 - `Source/MidiChannelControl.h` — narrow editor interface for the MIDI channel.
+- `Source/MidiOutputControl.h` — narrow editor interface for the MIDI output port.
 - `Source/HostPrograms.{h,cpp}` — 128 host program names and state bytes.
 - `Tests/` — Core tests, no GUI dependency.
 - `CMakeLists.txt` — build configuration; register new `.cpp` files there.

@@ -207,7 +207,7 @@ Both can be enabled simultaneously. CI forces both OFF.
 
 ### Tests
 
-Core logic (`ProgramNumber`, `MidiChannel`, send request, host programs, state roundtrip) is covered by `Program-ChangerTests`. GUI (`paint()`, editor widgets) stays manual.
+Core logic (`ProgramNumber`, `MidiChannel`, send request, host programs, MIDI output identifier, state roundtrip) is covered by `Program-ChangerTests`. GUI (`paint()`, editor widgets) stays manual.
 
 ```bash
 ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
