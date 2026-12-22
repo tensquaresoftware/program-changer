@@ -1,12 +1,29 @@
 #pragma once
 
+#include <atomic>
+#include <memory>
+#include <string>
+#include <vector>
+
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "MidiChannel.h"
+#include "MidiChannelControl.h"
+#include "MidiOutputControl.h"
 #include "ProgramChangeRequest.h"
 #include "ProgramControl.h"
 #include "ProgramNumber.h"
 
-class PluginProcessor : public juce::AudioProcessor, public ProgramControl
+namespace juce
+{
+class MidiOutput;
+}
+
+class PluginProcessor : public juce::AudioProcessor,
+                        public juce::AsyncUpdater,
+                        public ProgramControl,
+                        public MidiChannelControl,
+                        public MidiOutputControl
 {
   public:
     PluginProcessor();
@@ -40,13 +57,27 @@ class PluginProcessor : public juce::AudioProcessor, public ProgramControl
     void incrementProgram() override;
     void decrementProgram() override;
 
-  private:
-    static constexpr int kMidiChannel = 1;
+    int getMidiChannel() const override { return midiChannel_.get(); }
+    void setMidiChannel(int midiChannel) override;
 
+    std::vector<MidiOutputPort> getMidiOutputPorts() const override;
+    std::string getMidiOutputIdentifier() const override;
+    void setMidiOutputIdentifier(std::string identifier) override;
+
+    void handleAsyncUpdate() override;
+
+  private:
     void applyProgramNumber(int programNumber);
+    void requestProgramChangeSend();
+    void openSelectedMidiOutput();
+    void sendProgramChangeToSelectedOutput();
 
     ProgramNumber programNumber_;
+    MidiChannel midiChannel_;
     ProgramChangeRequest programChangeRequest_;
+    std::string midiOutputIdentifier_;
+    std::unique_ptr<juce::MidiOutput> midiOutput_;
+    std::atomic<bool> hardwareSendPending_{false};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(PluginProcessor)
 };

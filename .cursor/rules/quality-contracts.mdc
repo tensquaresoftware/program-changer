@@ -16,14 +16,15 @@ Cible écrite de l’essai. Tenue dans le code depuis la phase 3.
 ## Processeur et hôte
 
 - `PluginProcessor` orchestre et envoie le MIDI.
-- Canal MIDI actuel : 1, déjà dans le code. Ne pas inventer un autre canal.
-- État hôte : le programme courant se sauve et se restaure.
+- Canal MIDI : 1..16, bornes nommées `MidiChannel::kMin` / `kMax`, défaut 1.
+- Port MIDI Out : identifiant du port de sortie, vide = aucun port.
+- État hôte : le programme courant, le canal MIDI et le port MIDI Out se sauvent et se restaurent. Un état `PCS1` à 5 octets restaure le programme, laisse le canal à 1 et le port vide. Un état à 6 octets restaure aussi le canal.
 - Programmes hôte : contrat honnête à 128. L’hôte voit 128 programmes, le programme courant suit l’index. Noms simples (`Program 1` …) si le produit n’a pas de noms métier.
 - `getStateInformation` / `setStateInformation` / `getNumPrograms` / `getCurrentProgram` / `setCurrentProgram` tiennent ce contrat.
 
 ## Éditeur
 
-- `PluginEditor` dépend d’une interface étroite, pas du `PluginProcessor` entier.
+- `PluginEditor` dépend d’interfaces étroites (`ProgramControl`, `MidiChannelControl`, `MidiOutputControl`), pas du `PluginProcessor` entier.
 - `createEditor` peut rester la fabrique JUCE.
 - `PluginProcessor.h` ne connaît toujours pas `PluginEditor`.
 - L’arbre reste plat : pas de `Source/Core/` ni de `Source/GUI/`.

@@ -1,5 +1,7 @@
 #include "PluginProcessor.h"
 
+#include <juce_audio_devices/juce_audio_devices.h>
+
 #include "HostPrograms.h"
 #include "PluginEditor.h"
 
@@ -15,7 +17,10 @@ PluginProcessor::PluginProcessor()
 {
 }
 
-PluginProcessor::~PluginProcessor() {}
+PluginProcessor::~PluginProcessor()
+{
+    cancelPendingUpdate();
+}
 
 const juce::String PluginProcessor::getName() const
 {
@@ -98,19 +103,20 @@ void PluginProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     if (programChangeRequest_.consume())
     {
         juce::MidiMessage programChangeMessage =
-            juce::MidiMessage::programChange(kMidiChannel, programNumber_.get());
+            juce::MidiMessage::programChange(midiChannel_.get(), programNumber_.get());
         midiMessages.addEvent(programChangeMessage, 0);
     }
 }
 
 juce::AudioProcessorEditor* PluginProcessor::createEditor()
 {
-    return new PluginEditor(*this, *this);
+    return new PluginEditor(*this, *this, *this, *this);
 }
 
 void PluginProcessor::getStateInformation(juce::MemoryBlock& destData)
 {
-    const auto bytes = HostPrograms::encodeState(programNumber_.get());
+    const auto bytes =
+        HostPrograms::encodeState(programNumber_.get(), midiChannel_.get(), midiOutputIdentifier_);
     destData.replaceAll(bytes.data(), bytes.size());
 }
 
@@ -121,7 +127,10 @@ void PluginProcessor::setStateInformation(const void* data, int sizeInBytes)
     if (!decoded)
         return;
 
-    programNumber_.set(*decoded);
+    programNumber_.set(decoded->programIndex);
+    midiChannel_.set(decoded->midiChannel);
+    midiOutputIdentifier_ = decoded->midiOutputIdentifier;
+    triggerAsyncUpdate();
 }
 
 void PluginProcessor::setCurrentProgramNumber(int programNumber)
@@ -132,19 +141,85 @@ void PluginProcessor::setCurrentProgramNumber(int programNumber)
 void PluginProcessor::incrementProgram()
 {
     if (programNumber_.increment())
-        programChangeRequest_.request();
+        requestProgramChangeSend();
 }
 
 void PluginProcessor::decrementProgram()
 {
     if (programNumber_.decrement())
-        programChangeRequest_.request();
+        requestProgramChangeSend();
+}
+
+void PluginProcessor::setMidiChannel(int midiChannel)
+{
+    if (midiChannel_.set(midiChannel))
+        requestProgramChangeSend();
+}
+
+std::vector<MidiOutputPort> PluginProcessor::getMidiOutputPorts() const
+{
+    std::vector<MidiOutputPort> ports;
+    for (const auto& device : juce::MidiOutput::getAvailableDevices())
+        ports.push_back({device.identifier.toStdString(), device.name.toStdString()});
+
+    return ports;
+}
+
+std::string PluginProcessor::getMidiOutputIdentifier() const
+{
+    return midiOutputIdentifier_;
+}
+
+void PluginProcessor::setMidiOutputIdentifier(std::string identifier)
+{
+    midiOutputIdentifier_ = std::move(identifier);
+    openSelectedMidiOutput();
+    requestProgramChangeSend();
+}
+
+void PluginProcessor::handleAsyncUpdate()
+{
+    openSelectedMidiOutput();
+
+    if (hardwareSendPending_.exchange(false))
+        sendProgramChangeToSelectedOutput();
 }
 
 void PluginProcessor::applyProgramNumber(int programNumber)
 {
     if (programNumber_.set(programNumber))
-        programChangeRequest_.request();
+        requestProgramChangeSend();
+}
+
+void PluginProcessor::requestProgramChangeSend()
+{
+    programChangeRequest_.request();
+    hardwareSendPending_.store(true);
+    triggerAsyncUpdate();
+}
+
+void PluginProcessor::openSelectedMidiOutput()
+{
+    if (midiOutputIdentifier_.empty())
+    {
+        midiOutput_.reset();
+        return;
+    }
+
+    if (midiOutput_ != nullptr &&
+        midiOutput_->getIdentifier().toStdString() == midiOutputIdentifier_)
+        return;
+
+    midiOutput_ = juce::MidiOutput::openDevice(midiOutputIdentifier_);
+}
+
+void PluginProcessor::sendProgramChangeToSelectedOutput()
+{
+    if (midiOutput_ == nullptr)
+        return;
+
+    midiOutput_->sendMessageNow(
+        juce::MidiMessage::programChange(midiChannel_.get(), programNumber_.get()));
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

@@ -18,7 +18,7 @@ Ce dépôt est un **plugin JUCE**, pas une app `juce_add_gui_app`. Le Standalone
 ## Arbre réel
 
 - Processeur : `Source/PluginProcessor.h`, `Source/PluginProcessor.cpp`
-- Logique : `Source/ProgramNumber.*`, `Source/ProgramChangeRequest.h`, `Source/HostPrograms.*`, `Source/ProgramControl.h`
+- Logique : `Source/ProgramNumber.*`, `Source/MidiChannel.*`, `Source/ProgramChangeRequest.h`, `Source/HostPrograms.*`, `Source/ProgramControl.h`, `Source/MidiChannelControl.h`, `Source/MidiOutputControl.h`
 - Éditeur : `Source/PluginEditor.h`, `Source/PluginEditor.cpp`
 - Pas de `Source/Core/` ni de `Source/GUI/`. Garder l’arbre plat produit.
 
@@ -26,7 +26,7 @@ Ce dépôt est un **plugin JUCE**, pas une app `juce_add_gui_app`. Le Standalone
 
 ## Sens des dépendances
 
-- GUI → contrat étroit : `PluginEditor` dépend de `ProgramControl`, pas de `PluginProcessor`
+- GUI → contrat étroit : `PluginEditor` dépend de `ProgramControl`, `MidiChannelControl` et `MidiOutputControl`, pas de `PluginProcessor`
 - Processeur → GUI : **interdit**, sauf l’exception `createEditor`
 - Pas de dépendance circulaire
 
@@ -36,7 +36,7 @@ Ce dépôt est un **plugin JUCE**, pas une app `juce_add_gui_app`. Le Standalone
 
 `Source/PluginProcessor.h` ne connaît pas `PluginEditor`. Les autres TU processeur n’incluent **pas** la GUI.
 
-`PluginProcessor` orchestre et envoie le MIDI. `ProgramNumber` porte l’index 0..127. `PluginEditor` affiche.
+`PluginProcessor` orchestre et envoie le MIDI. `ProgramNumber` porte l’index 0..127. `MidiChannel` porte le canal 1..16. `PluginEditor` affiche.
 
 ## App JUCE
 
@@ -44,6 +44,6 @@ Hors sujet ici. Ne pas coller un profil `juce_add_gui_app`, `Source/App/`, ni un
 
 ## Porte
 
-`quality-gate.json` utilise les préfixes réels `startswith` : `Source/PluginProcessor`, `Source/ProgramNumber`, `Source/ProgramChangeRequest`, `Source/ProgramControl`, `Source/HostPrograms`. Ne pas mettre `Source/` entier (l’éditeur serait classé Core).
+`quality-gate.json` utilise les préfixes réels `startswith` : `Source/PluginProcessor`, `Source/ProgramNumber`, `Source/MidiChannel`, `Source/ProgramChangeRequest`, `Source/ProgramControl`, `Source/MidiChannelControl`, `Source/MidiOutputControl`, `Source/HostPrograms`. Ne pas mettre `Source/` entier (l’éditeur serait classé Core).
 
 `Scripts/quality/check_core_gui_includes.py` échoue si un fichier Core hors `create_editor_files` inclut `PluginEditor.h`. `--all` couches reste bloquant. Porte unique : `bash Scripts/quality/run_quality_gate.sh`.
