@@ -215,6 +215,10 @@ ctest --test-dir Builds/macOS/ARM/Debug --output-on-failure
 
 On Windows multi-config trees, add `-C Debug`.
 
+### Tagged release gate
+
+A tag `X.Y.Z` runs `.github/workflows/release.yml`. The workflow requires green `ci-success` on that commit, then rebuilds the public Release presets on macOS, Windows, and Linux and replays CTest. It does not zip, sign, or upload GitHub Release assets.
+
 ### Quality gate
 
 From the repository root, same commands as CI:

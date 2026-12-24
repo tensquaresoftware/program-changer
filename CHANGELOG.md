@@ -6,6 +6,7 @@ The format is based on Keep a Changelog.
 
 ## Unreleased
 
+- Gate tagged releases on green `ci-success`, then rebuild Release on macOS, Windows, and Linux. ZIP packaging stays later product work.
 - Require each chantier to land on a dedicated branch; keep `main` for green PR merges.
 - Keep Program Change send safe between the audio thread and the editor.
 - Send Program Change from Standalone to the selected MIDI output port.
